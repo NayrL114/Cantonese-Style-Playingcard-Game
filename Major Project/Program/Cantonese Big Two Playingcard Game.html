@@ -1,0 +1,5707 @@
+<html>
+	<head>
+		<style>
+			#canvas{
+				border: 2px solid #000000; 
+				background-image: url(playcards/background.png);
+			}
+			#buttonPlay{
+				position: absolute;
+				top: 500px; 
+				left: 670px; 
+				font-size: 40px;
+				background-color: rgba(0, 0, 0, 0);
+				color: red;
+				border: 0px;
+				padding-left: 35px;
+				padding-right: 35px;
+			}
+			#buttonPass{
+				position: absolute; 
+				top: 500px;
+				left: 970px; 
+				font-size: 40px;
+				background-color: rgba(0, 0, 0, 0);
+				color: blue;
+				border: 0px;
+				padding-left: 35px;
+				padding-right: 35px;
+			}
+			#buttonSettingBack{
+				position: absolute;
+				top: 100px;
+				left: 100px;
+				font-size: 50px;
+				background-color: rgba(0, 0, 0, 0);
+				color: rgba(0, 0, 0, 0);
+				border: 0px;
+			}
+			#CLGN{
+				position: absolute;
+				top: 150px;
+				left: 150px;
+				display: inline-block;
+				background-color: rgba(0, 0, 0, 0);
+				padding: 10px;
+				font-size: 40px;
+				color: rgba(0, 0, 0, 0);
+				border: 0px;
+			}
+			#cardLog{
+				position: absolute;
+				top: 300px;
+				left: 500px;
+				font-size: 50px;
+				color: red;
+			}
+			#second{
+				position: absolute;
+				top: 460px;
+				left: 460px;
+				font-size: 40px;
+				color: red; 
+			}
+			#PlayersRound{
+				display: inblock;
+				position: absolute;
+				top: 350px;
+				left: 620px; 
+				font-size: 40px;
+				color: black;
+				padding: 5px;
+				text-align: center;
+			}
+			body{
+				font-family: Arial;
+				user-select: none;
+				-ms-user-select: none; /* IE 10+ */
+			}
+		</style>
+	</head>
+
+	<body>
+		<canvas id="canvas" width="1500" height="700">Your broswer does not support HTML5 canvas. </canvas>
+		<button id="buttonPlay" onclick="playCardz()">PLAY</button>
+		<button id="buttonPass" onclick="Pass()">SETTING</button>
+		<button id="buttonSettingBack" onclick="Back()"></button>
+		<p id="PlayersRound"></p>
+		<p id="cardLog"></p>
+		<p id="second"></p>
+
+		
+		<script>
+			//things need to do:
+			//finish the setting part
+			//make the game play session reflect the setting
+			var c = document.getElementById("canvas");
+			var ctx = c.getContext("2d");
+			var min = 1;
+			var max = 53; //Needs to be one higher than our intended maximum number
+			var num = 53;
+			var Cards = [];//all the cards
+			var CardOne = [];//player 1's cards
+			var CardTwo = [];//player 2's cards
+			var CardThree = [];//player 3's cards
+			var CardFour = [];//player 4's cards
+			var pendingOne = [];//The array storing the players selection of cards
+			
+			var found1 = false;
+			var found2 = false;
+			var found3 = false;
+			
+			var lastPlay = [];//The record of the last played cards
+			var pendingZero = [];
+			var gameplay = false;
+			var play = false;
+			var human = true;
+			var win = false;
+			var LargeCount = 1;
+			var Large = true;
+			var playerTurn = 1;
+			var valid = false;
+			var swapped1 = true;//boolean for sorting functions
+			var swapped2 = true;
+			var swapped3 = true;
+			var swapped4 = true;
+			var swapped5 = true;
+			var IDbuttonPlay = "PLAY";
+			var IDbuttonPass = "PASS";
+			var IDPlayersRound = "";
+			var IDCardLog = "Cards Log";
+			var s = "";
+			var AUTO;
+			
+			var setting = false;
+			
+			var cx = 0;
+			var cy = 0;
+			var ValidZero = false;
+			
+			var x1 = 100;//the coordinate of the cards 
+			var x2 = 200;
+			var x3 = 300;
+			var x4 = 400;
+			var x5 = 500;
+			var x6 = 600;
+			var x7 = 700;
+			var x8 = 800;
+			var x9 = 900;
+			var x10 = 1000;
+			var x11 = 1100;
+			var x12 = 1200;
+			var x13 = 1300;
+			var y1 = 600;
+			var y2 = 600;
+			var y3 = 600;
+			var y4 = 600;
+			var y5 = 600;
+			var y6 = 600;
+			var y7 = 600;
+			var y8 = 600;
+			var y9 = 600;
+			var y10 = 600;
+			var y11 = 600;
+			var y12 = 600;
+			var y13 = 600;
+			var xv1 = -80;//vertical position
+			var xv2 = 1430; 
+			var yv1 = 50; 
+			
+			var sx1 = 500;
+			var sx2 = 600;
+			var sx3 = 700;
+			var sx4 = 800;
+			var sx5 = 900;
+			var sy1 = 150;
+			var sy2 = 150;
+			var sy3 = 150;
+			var sy4 = 150;
+			var sy5 = 150;
+			var language = 1;
+			
+			var selected1 = false;//stating if the card is been choosed by the player
+			var selected2 = false;
+			var selected3 = false;
+			var selected4 = false;
+			var selected5 = false;
+			var selected6 = false;
+			var selected7 = false;
+			var selected8 = false;
+			var selected9 = false;
+			var selected10 = false;
+			var selected11 = false;
+			var selected12 = false;
+			var selected13 = false;
+			
+			var card2c = new Image();//Playcard 2 Clubs
+			var card2d = new Image();//Playcard 2 Diamond
+			var card2h = new Image();//Playcard 2 Heart
+			var card2s = new Image();//Playcard 2 Spade
+
+			var cardad = new Image();//Playcard A Diamond
+			var cardac = new Image();//Playcard A Clubs
+			var cardah = new Image();//Playcard A Heart
+			var cardas = new Image();//Playcard A Spade
+
+			var card3d = new Image();//Playcard 3 Diamond
+			var card3c = new Image();//Playcard 3 Clubs
+			var card3h = new Image();//Playcard 3 Heart
+			var card3s = new Image();//Playcard 3 Spade
+
+			var card4d = new Image();//Playcard 4 Diamond
+			var card4c = new Image();//Playcard 4 Clubs
+			var card4h = new Image();//Playcard 4 Heart
+			var card4s = new Image();//Playcard 4 Spade
+
+			var card5d = new Image();//Playcard 5 Diamond
+			var card5c = new Image();//Playcard 5 Clubs
+			var card5h = new Image();//Playcard 5 Heart
+			var card5s = new Image();//Playcard 5 Spade
+
+			var card6d = new Image();//Playcard 6 Diamond
+			var card6c = new Image();//Playcard 6 Clubs
+			var card6h = new Image();//Playcard 6 Heart
+			var card6s = new Image();//Playcard 6 Spade
+
+			var card7d = new Image();//Playcard 7 Diamond
+			var card7c = new Image();//Playcard 7 Clubs
+			var card7h = new Image();//Playcard 7 Heart
+			var card7s = new Image();//Playcard 7 Spade
+
+			var card8d = new Image();//Playcard 8 Diamond
+			var card8c = new Image();//Playcard 8 Clubs
+			var card8h = new Image();//Playcard 8 Heart
+			var card8s = new Image();//Playcard 8 Spade
+
+			var card9d = new Image();//Playcard 9 Diamond
+			var card9c = new Image();//Playcard 9 Clubs
+			var card9h = new Image();//Playcard 9 Heart
+			var card9s = new Image();//Playcard 9 Spade
+
+			var card10d = new Image();//Playcard 10 Diamond
+			var card10c = new Image();//Playcard 10 Clubs
+			var card10h = new Image();//Playcard 10 Heart
+			var card10s = new Image();//Pkaycard 10 Spade
+
+			var cardjd = new Image();//Playcard Jack Diamond
+			var cardjc = new Image();//Playcard Jack Clubs
+			var cardjh = new Image();//Playcard Jack Heart
+			var cardjs = new Image();//Playcard Jack Spade
+
+			var cardqd = new Image();//Playcard Queen Diamond
+			var cardqc = new Image();//Playcard Queen Clubs
+			var cardqh = new Image();//Playcard Queen Heart
+			var cardqs = new Image();//Playcard Queen Spade
+
+			var cardkd = new Image();//Playcard King Diamond
+			var cardkc = new Image();//Playcard King Clubs
+			var cardkh = new Image();//Playcard King Heart
+			var cardks = new Image();//Playcard King Spade
+			
+			var cardback = new Image();//card back image
+			var cardbackH = new Image();//card back image but vertical
+			var aces = new Image();
+			var honor1 = new Image();
+			var honor2 = new Image();
+			
+			var PassI = new Image();
+			var YouCanPlay = new Image();
+			var YouCantPlay = new Image();
+			var YouLose = new Image();
+			var YouWin = new Image();
+			var Superiority = new Image();
+			var AnotherGame = new Image();
+			var CardsLog = new Image();
+			
+			var PassICN = new Image();
+			var YouCanPlayCN = new Image();
+			var YouCantPlayCN = new Image();
+			var YouLoseCN = new Image();
+			var YouWinCN = new Image();
+			var SuperiorityCN = new Image();
+			var AnotherGameCN = new Image();
+			var CardsLogCN = new Image();
+			
+			var PassIJP = new Image();
+			var YouCanPlayJP = new Image();
+			var YouCantPlayJP = new Image();
+			var YouLoseJP = new Image();
+			var YouWinJP = new Image();
+			var SuperiorityJP = new Image();
+			var AnotherGameJP = new Image();
+			var CardsLogJP = new Image();
+			
+			var LanguageBar = new Image();
+
+			card2c.src = "playcards/2c.png";//Is there any ways to fold these things
+			card2d.src = "playcards/2d.png";
+			card2h.src = "playcards/2h.png";
+			card2s.src = "playcards/2s.png";
+
+			cardad.src = "playcards/ad.png";
+			cardac.src = "playcards/ac.png";
+			cardah.src = "playcards/ah.png";
+			cardas.src = "playcards/as.png";
+
+			card3d.src = "playcards/3d.png";
+			card3c.src = "playcards/3c.png";
+			card3h.src = "playcards/3h.png";
+			card3s.src = "playcards/3s.png";
+
+			card4d.src = "playcards/4d.png";
+			card4c.src = "playcards/4c.png";
+			card4h.src = "playcards/4h.png";
+			card4s.src = "playcards/4s.png";
+
+			card5d.src = "playcards/5d.png";
+			card5c.src = "playcards/5c.png";
+			card5h.src = "playcards/5h.png";
+			card5s.src = "playcards/5s.png";
+
+			card6d.src = "playcards/6d.png";
+			card6c.src = "playcards/6c.png";
+			card6h.src = "playcards/6h.png";
+			card6s.src = "playcards/6s.png";
+
+			card7d.src = "playcards/7d.png";
+			card7c.src = "playcards/7c.png";
+			card7h.src = "playcards/7h.png";
+			card7s.src = "playcards/7s.png";
+
+			card8d.src = "playcards/8d.png";
+			card8c.src = "playcards/8c.png";
+			card8h.src = "playcards/8h.png";
+			card8s.src = "playcards/8s.png";
+
+			card9d.src = "playcards/9d.png";
+			card9c.src = "playcards/9c.png";
+			card9h.src = "playcards/9h.png";
+			card9s.src = "playcards/9s.png";
+
+			card10d.src = "playcards/10d.png";
+			card10c.src = "playcards/10c.png";
+			card10h.src = "playcards/10h.png";
+			card10s.src = "playcards/10s.png";
+
+			cardjd.src = "playcards/jd.png";
+			cardjc.src = "playcards/jc.png";
+			cardjh.src = "playcards/jh.png";
+			cardjs.src = "playcards/js.png";
+
+			cardqd.src = "playcards/qd.png";
+			cardqc.src = "playcards/qc.png";
+			cardqh.src = "playcards/qh.png";
+			cardqs.src = "playcards/qs.png";
+
+			cardkd.src = "playcards/kd.png";
+			cardkc.src = "playcards/kc.png";
+			cardkh.src = "playcards/kh.png";
+			cardks.src = "playcards/ks.png";
+			
+			cardback.src = "playcards/cardback.jpg";
+			cardbackH.src = "playcards/cardbackH.jpg";
+			
+			PassI.src = "buttons/English/Pass.png";
+			YouCanPlay.src = "buttons/English/YouCanPlay.png";
+			YouCantPlay.src = "buttons/English/YouCantPlay.png";
+			YouLose.src = "buttons/English/YouLose.png";
+			YouWin.src = "buttons/English/YouWin.png";
+			Superiority.src = "buttons/English/Superiority.png";
+			AnotherGame.src = "buttons/English/AnotherGame.png";
+			CardsLog.src = "buttons/English/CardsLog.png"
+
+			PassICN.src = "buttons/Chinese/PassCN.png";
+			YouCanPlayCN.src = "buttons/Chinese/YouCanPlayCN.png";
+			YouCantPlayCN.src = "buttons/Chinese/YouCantPlayCN.png";
+			YouLoseCN.src = "buttons/Chinese/YouLoseCN.png";
+			YouWinCN.src = "buttons/Chinese/YouWinCN.png";
+			SuperiorityCN.src = "buttons/Chinese/SuperiorityCN.png";
+			AnotherGameCN.src = "buttons/Chinese/AnotherGameCN.png";
+			CardsLogCN.src = "buttons/Chinese/CardsLogCN.png"
+			
+			PassIJP.src = "buttons/Japanese/PassJP.png";
+			YouCanPlayJP.src = "buttons/Japanese/YouCanPlayJP.png";
+			YouCantPlayJP.src = "buttons/Japanese/YouCantPlayJP.png";
+			YouLoseJP.src = "buttons/Japanese/YouLoseJP.png";
+			YouWinJP.src = "buttons/Japanese/YouWinJP.png";
+			SuperiorityJP.src = "buttons/Japanese/SuperiorityJP.png";
+			AnotherGameJP.src = "buttons/Japanese/AnotherGameJP.png";
+			CardsLogJP.src = "buttons/Japanese/CardsLogJP.png"
+			
+			LanguageBar.src = "buttons/LanguageBar.png";
+
+			function rand(min, max){//generating random number, credit to Ms. Downie
+				min = Math.ceil(min);
+				max = Math.floor(max);
+				return Math.floor(Math.random() * (max - min) + min);
+				}
+				
+			function shuffleTheCards(){//randomise the set of cards
+				for (var i = 0; i < num - 1; i++){//generating a set of unique random numbers from 1 to 52, indicating the cards had been shuffled. 
+					do{ 
+						r = rand(min, max);
+						p = 0;
+						found = false;
+						console.log(Cards);
+						while (p <= i && found == false){
+							if (Cards[p] == r){
+								found = true;
+							}
+							p = p + 1;
+						}
+					}
+					while (found == true);
+					Cards[i] = r;
+				}
+				console.log(Cards);
+				playerOneCard();
+				playerCardTwo();
+				playerCardThree();
+				playerCardFour();
+				cardSortingOne();
+				cardSortingTwo();
+				cardSortingThree();
+				cardSortingFour();
+			}
+	
+			function playerOneCard(){//handing cards to player 1
+				for (var i = 0; i < 13; i++){//moving the correspond sector from the large Cards array into the individual player"s cards arrays. 
+					CardOne[i] = Cards[i];//adding cards into target array. 
+					console.log(CardOne);
+					}
+				cardSortingOne();
+				}
+				
+			function playerCardTwo(){//handing cards to player 2
+				var j = 0;
+				var i = 13;
+				while (j < 13){
+					CardTwo[j] = Cards[i];
+					j = j + 1;
+					i = i + 1;
+					console.log(CardTwo);
+					}
+				cardSortingTwo();
+				}
+				
+			function playerCardThree(){//handing cards to player 3
+				var j = 0;
+				var i = 26;
+				while (j < 13){
+					CardThree[j] = Cards[i];
+					j = j + 1;
+					i = i + 1;
+					console.log(CardThree);
+					}
+				cardSortingThree();
+				}
+				
+			function playerCardFour(){//handing cards to player 4
+				var j = 0;
+				var i = 39;
+				while (j < 13){
+					CardFour[j] = Cards[i];
+					j = j + 1;
+					i = i + 1;
+					console.log(CardFour);
+					}
+				cardSortingFour();
+				}
+
+			function cardSortingOne(){//This is a bubble sort, as the program is intended to sort the cards ascending from left to right for players. 
+				while (swapped1 == true) {
+					swapped1 = false;
+					var i = 0;
+					var last = CardOne.length - 1;
+					while (i < last) {
+						if (CardOne[i] > CardOne[i + 1]) {
+							var z = CardOne[i];
+							CardOne[i] = CardOne[i + 1];
+							CardOne[i + 1] = z;
+							swapped1 = true;
+							}
+						i = i + 1;
+						}
+					last = last - 1;
+					}
+					console.log(CardOne)
+				}
+				
+			function cardSortingTwo(){//THIS IS A BUBBLE SORT
+				while (swapped2 == true) {
+					swapped2 = false;
+					var i = 0;
+					var last = CardTwo.length - 1;
+					while (i < last) {
+						if (CardTwo[i] > CardTwo[i + 1]) {
+							var z = CardTwo[i];
+							CardTwo[i] = CardTwo[i + 1];
+							CardTwo[i + 1] = z;
+							swapped2 = true;
+							}
+						i = i + 1;
+						}
+					last = last - 1;
+					}
+					console.log(CardTwo)
+				}
+
+			function cardSortingThree(){//These are bubble sorts
+				while (swapped3 == true) {
+					swapped3 = false;
+					var i = 0;
+					var last = CardThree.length - 1;
+					while (i < last) {
+						if (CardThree[i] > CardThree[i + 1]) {
+							var z = CardThree[i];
+							CardThree[i] = CardThree[i + 1];
+							CardThree[i + 1] = z;
+							swapped3 = true;
+							}
+						i = i + 1;
+						}
+					last = last - 1;
+					}
+					console.log(CardThree)
+				}
+				
+			function cardSortingFour(){//what if I say this is not a bubble sort
+				while (swapped4 == true) {
+					swapped4 = false;
+					var i = 0;
+					var last = CardFour.length - 1;
+					while (i < last) {
+						if (CardFour[i] > CardFour[i + 1]) {
+							var z = CardFour[i];
+							CardFour[i] = CardFour[i + 1];
+							CardFour[i + 1] = z;
+							swapped4 = true;
+							}
+						i = i + 1;
+						}
+					last = last - 1;
+					}
+					console.log(CardFour)
+				}
+			
+			function cardSortingFive(){//sort the array pendingOne for the validation. 
+				while (swapped5 == true){
+					var i = 0;
+					var last = pendingOne.length - 1;
+					swapped5 = false;
+					while (i < last){
+						if (pendingOne[i] > pendingOne[i + 1]) {
+							var z = pendingOne[i];
+							pendingOne[i] = pendingOne[i + 1];
+							pendingOne[i + 1] = z;
+							swapped5 = true;
+							}
+						i = i + 1;
+						}
+					last = last - 1
+					}
+				console.log(pendingOne)
+				}
+			
+			function linearSearchOne(x){//search for existing object in the array and delect the target object. 
+				var CPL = pendingOne.length; //current pending array's length. 
+				for (var i = 0; i < CPL; i++){
+					if (pendingOne[i] == CardOne[x]){
+						pendingOne.splice(i, 1);//take out the target object. 
+					}
+				}
+			}
+		
+			function linearSearchTwo(x){//search for the selected cards 
+				var CL = CardOne.length;
+				for (var i = 0; i < CL; i++){
+					if (CardOne[i] == pendingOne[x]){
+						CardOne.splice(i, 1);
+					}
+				}
+			}
+
+			function logCards(){
+				lastPlay = [];
+				var CL = pendingOne.length;
+				for (var i = 0; i < CL; i++){
+					lastPlay[i] = pendingOne[i];
+				}
+			}
+			
+			function logCardsZero(){
+				var CL = pendingOne.length;
+				for (var i = 0; i < CL; i++){
+					pendingZero[i] = pendingOne[i];
+				}
+			}
+
+			function onClick(e){//check the click coordinate and find the card that player just clicked. 
+				if (gameplay == true){
+					if (human == true){//get the click coordinate and start validation process
+						cx = e.clientX;
+						cy = e.clientY;
+						checkOne();
+						checkTwo();
+						loadCards();
+						drawButton();
+						RoundCheck();
+					}
+				}
+				//else{
+				//	if (playerTurn == 1){//reset everything
+				//		gameplay = true;
+				//		s = 45;
+				//		document.getElementById("buttonPlay").innerHTML = IDbuttonPlay;
+				//		document.getElementById("buttonPlay").style.color = "rgba(0, 0, 0, 0)";
+				//		document.getElementById("cardLog").style.color = "rgba(0, 0, 0, 0)";
+				//		document.getElementById("buttonPass").innerHTML = IDbuttonPass;
+				//		document.getElementById("cardLog").innerHTML = IDCardLog;
+				//		document.getElementById("PlayersRound").innerHTML = IDPlayersRound;
+				//		startCounting();
+				//		cx = e.clientX;
+				//		cy = e.clientY;
+				//		checkOne();
+				//		ctx.drawImage(YouCantPlay, 660, 475, 186, 75);
+				//		ctx.drawImage(PassI, 960, 475, 186, 75);
+				//		ctx.drawImage(CardsLog, 610, 330, 288, 60);
+				//		ctx.drawImage(LanguageBar, 90, 135, 384, 80);
+				//	}
+				//}
+			}
+
+			
+
+				
+			function checkOne(){//checks the click coordinate and find the card that player just clicked. 
+				ctx.clearRect(0, 0, c.width, c.height);
+				if (human == true){
+					if (cx <= x1 + 100){//check the click coordinate and find the card that player just clicked. 
+						if (cx >= x1){
+							if (CardOne.length >= 1){
+								if (cy <= y1 + 190){
+									if (cy >= y1){
+										if (selected1 == false){
+											selected1 = true;
+											var PL = pendingOne.length;//PL means pending array"s length
+											pendingOne[PL] = CardOne[0];
+											y1 = y1 - 30;
+											drawCardOne(x1, y1, 0);
+											showLog(sx1, sy1, 0);
+											showLog(sx2, sy2, 1);
+											showLog(sx3, sy3, 2);
+											showLog(sx4, sy4, 3);
+											showLog(sx5, sy5, 4);
+											loadCards();
+										}
+										else{
+											selected1 = false;
+											linearSearchOne(0);//takes out the correspond card from the pendingOne array. 
+											y1 = y1 + 30;
+											drawCardOne(x1, y1, 0);
+											showLog(sx1, sy1, 0);
+											showLog(sx2, sy2, 1);
+											showLog(sx3, sy3, 2);
+											showLog(sx4, sy4, 3);
+											showLog(sx5, sy5, 4);
+											loadCards();
+										}
+									}
+									else{
+										drawCardOne(x1, y1, 0);
+										showLog(sx1, sy1, 0);
+										showLog(sx2, sy2, 1);
+										showLog(sx3, sy3, 2);
+										showLog(sx4, sy4, 3);
+										showLog(sx5, sy5, 4);
+										loadCards();
+									}
+								}
+								else{
+									drawCardOne(x1, y1, 0);
+									showLog(sx1, sy1, 0);
+									showLog(sx2, sy2, 1);
+									showLog(sx3, sy3, 2);
+									showLog(sx4, sy4, 3);
+									showLog(sx5, sy5, 4);
+									loadCards();
+								}
+							}
+							else{
+								drawCardOne(x1, y1, 0);
+								showLog(sx1, sy1, 0);
+								showLog(sx2, sy2, 1);
+								showLog(sx3, sy3, 2);
+								showLog(sx4, sy4, 3);
+								showLog(sx5, sy5, 4);
+								loadCards();
+							}
+						}
+						else{
+							drawCardOne(x1, y1, 0);
+							showLog(sx1, sy1, 0);
+							showLog(sx2, sy2, 1);
+							showLog(sx3, sy3, 2);
+							showLog(sx4, sy4, 3);
+							showLog(sx5, sy5, 4);
+							loadCards();
+						}
+					}
+					else{
+						drawCardOne(x1, y1, 0);
+						showLog(sx1, sy1, 0);
+						showLog(sx2, sy2, 1);
+						showLog(sx3, sy3, 2);
+						showLog(sx4, sy4, 3);
+						showLog(sx5, sy5, 4);
+						loadCards();
+					}
+					if (cx <= x2 + 100){
+						if (cx >= x2){
+							if (CardOne.length >= 2){
+								if (cy <= y2 + 190){
+									if (cy >= y2){
+										if (selected2 == false){
+											selected2 = true;
+											var PL = pendingOne.length;
+											pendingOne[PL] = CardOne[1];
+											y2 = y2 - 30;
+											drawCardOne(x2, y2, 1);
+											showLog(sx1, sy1, 0);
+											showLog(sx2, sy2, 1);
+											showLog(sx3, sy3, 2);
+											showLog(sx4, sy4, 3);
+											showLog(sx5, sy5, 4);
+											loadCards();
+										}
+										else{
+											selected2 = false;
+											linearSearchOne(1);
+											y2 = y2 + 30;
+											drawCardOne(x2, y2, 1);
+											showLog(sx1, sy1, 0);
+											showLog(sx2, sy2, 1);
+											showLog(sx3, sy3, 2);
+											showLog(sx4, sy4, 3);
+											showLog(sx5, sy5, 4);
+											loadCards();
+										}
+									}
+									else{
+										drawCardOne(x2, y2, 1);
+										showLog(sx1, sy1, 0);
+										showLog(sx2, sy2, 1);
+										showLog(sx3, sy3, 2);
+										showLog(sx4, sy4, 3);
+										showLog(sx5, sy5, 4);
+										loadCards();
+									}
+								}
+								else{
+									drawCardOne(x2, y2, 1);
+									showLog(sx1, sy1, 0);
+									showLog(sx2, sy2, 1);
+									showLog(sx3, sy3, 2);
+									showLog(sx4, sy4, 3);
+									showLog(sx5, sy5, 4);
+									loadCards();
+								}
+							}
+							else{
+								drawCardOne(x1, y1, 0);
+								showLog(sx1, sy1, 0);
+								showLog(sx2, sy2, 1);
+								showLog(sx3, sy3, 2);
+								showLog(sx4, sy4, 3);
+								showLog(sx5, sy5, 4);
+								loadCards();
+							}
+						}
+						else{
+							drawCardOne(x2, y2, 1);
+							showLog(sx1, sy1, 0);
+							showLog(sx2, sy2, 1);
+							showLog(sx3, sy3, 2);
+							showLog(sx4, sy4, 3);
+							showLog(sx5, sy5, 4);
+							loadCards();
+						}
+					}
+					else{
+						drawCardOne(x2, y2, 1);
+						showLog(sx1, sy1, 0);
+						showLog(sx2, sy2, 1);
+						showLog(sx3, sy3, 2);
+						showLog(sx4, sy4, 3);
+						showLog(sx5, sy5, 4);
+						loadCards();
+					}
+					if (cx <= x3 + 100){
+						if (cx >= x3){
+							if (CardOne.length >= 3){
+								if (cy <= y3 + 190){
+									if (cy >= y3){
+										if (selected3 == false){
+											selected3 = true;
+											var PL = pendingOne.length;
+											pendingOne[PL] = CardOne[2];
+											y3 = y3 - 30;
+											drawCardOne(x3, y3, 2);
+											showLog(sx1, sy1, 0);
+											showLog(sx2, sy2, 1);
+											showLog(sx3, sy3, 2);
+											showLog(sx4, sy4, 3);
+											showLog(sx5, sy5, 4);
+											loadCards();
+										}
+										else{
+											selected3 = false;
+											linearSearchOne(2);
+											y3 = y3 + 30;
+											drawCardOne(x3, y3, 2);
+											showLog(sx1, sy1, 0);
+											showLog(sx2, sy2, 1);
+											showLog(sx3, sy3, 2);
+											showLog(sx4, sy4, 3);
+											showLog(sx5, sy5, 4);
+											loadCards();
+										}
+									}
+									else{
+										drawCardOne(x3, y3, 2);
+										showLog(sx1, sy1, 0);
+										showLog(sx2, sy2, 1);
+										showLog(sx3, sy3, 2);
+										showLog(sx4, sy4, 3);
+										showLog(sx5, sy5, 4);
+										loadCards();
+									}
+								}
+								else{
+									drawCardOne(x3, y3, 2);
+									showLog(sx1, sy1, 0);
+									showLog(sx2, sy2, 1);
+									showLog(sx3, sy3, 2);
+									showLog(sx4, sy4, 3);
+									showLog(sx5, sy5, 4);
+									loadCards();
+								}
+							}
+							else{
+								drawCardOne(x1, y1, 0);
+								showLog(sx1, sy1, 0);
+								showLog(sx2, sy2, 1);
+								showLog(sx3, sy3, 2);
+								showLog(sx4, sy4, 3);
+								showLog(sx5, sy5, 4);
+								loadCards();
+							}
+						}
+						else{
+							drawCardOne(x3, y3, 2);
+							showLog(sx1, sy1, 0);
+							showLog(sx2, sy2, 1);
+							showLog(sx3, sy3, 2);
+							showLog(sx4, sy4, 3);
+							showLog(sx5, sy5, 4);
+							loadCards();
+						}
+					}
+					else{
+						drawCardOne(x3, y3, 2);
+						showLog(sx1, sy1, 0);
+						showLog(sx2, sy2, 1);
+						showLog(sx3, sy3, 2);
+						showLog(sx4, sy4, 3);
+						showLog(sx5, sy5, 4);
+						loadCards();
+					}
+					if (cx <= x4 + 100){
+						if (cx >= x4){
+							if (CardOne.length >= 4){
+								if (cy <= y4 + 190){
+									if (cy >= y4){
+										if (selected4 == false){
+											selected4 = true;
+											var PL = pendingOne.length;
+											pendingOne[PL] = CardOne[3];
+											y4 = y4 - 30;
+											drawCardOne(x4, y4, 3);
+											showLog(sx1, sy1, 0);
+											showLog(sx2, sy2, 1);
+											showLog(sx3, sy3, 2);
+											showLog(sx4, sy4, 3);
+											showLog(sx5, sy5, 4);
+											loadCards();
+										}
+										else{
+											selected4 = false;
+											linearSearchOne(3);
+											y4 = y4 + 30;
+											drawCardOne(x4, y4, 3);
+											showLog(sx1, sy1, 0);
+											showLog(sx2, sy2, 1);
+											showLog(sx3, sy3, 2);
+											showLog(sx4, sy4, 3);
+											showLog(sx5, sy5, 4);
+											loadCards();
+										}
+									}
+									else{
+										drawCardOne(x4, y4, 3);
+										showLog(sx1, sy1, 0);
+										showLog(sx2, sy2, 1);
+										showLog(sx3, sy3, 2);
+										showLog(sx4, sy4, 3);
+										showLog(sx5, sy5, 4);
+										loadCards();
+									}
+								}
+								else{
+									drawCardOne(x4, y4, 3);
+									showLog(sx1, sy1, 0);
+									showLog(sx2, sy2, 1);
+									showLog(sx3, sy3, 2);
+									showLog(sx4, sy4, 3);
+									showLog(sx5, sy5, 4);
+									loadCards();
+								}
+							}
+							else{
+								drawCardOne(x1, y1, 0);
+								showLog(sx1, sy1, 0);
+								showLog(sx2, sy2, 1);
+								showLog(sx3, sy3, 2);
+								showLog(sx4, sy4, 3);
+								showLog(sx5, sy5, 4);
+								loadCards();
+							}
+						}
+						else{
+							drawCardOne(x4, y4, 3);
+							showLog(sx1, sy1, 0);
+							showLog(sx2, sy2, 1);
+							showLog(sx3, sy3, 2);
+							showLog(sx4, sy4, 3);
+							showLog(sx5, sy5, 4);
+							loadCards();
+						}
+					}
+					else{
+						drawCardOne(x4, y4, 3);
+						showLog(sx1, sy1, 0);
+						showLog(sx2, sy2, 1);
+						showLog(sx3, sy3, 2);
+						showLog(sx4, sy4, 3);
+						showLog(sx5, sy5, 4);
+						loadCards();
+					}
+					if (cx <= x5 + 100){
+						if (cx >= x5){
+							if (CardOne.length >= 5){
+								if (cy <= y5 + 190){
+									if (cy >= y5){
+										if (selected5 == false){
+											selected5 = true;
+											var PL = pendingOne.length;
+											pendingOne[PL] = CardOne[4];
+											y5 = y5 - 30;
+											drawCardOne(x5, y5, 4);
+											showLog(sx1, sy1, 0);
+											showLog(sx2, sy2, 1);
+											showLog(sx3, sy3, 2);
+											showLog(sx4, sy4, 3);
+											showLog(sx5, sy5, 4);
+											loadCards();
+										}
+										else{
+											selected5 = false;
+											linearSearchOne(4);
+											y5 = y5 + 30;
+											drawCardOne(x5, y5, 4);
+											showLog(sx1, sy1, 0);
+											showLog(sx2, sy2, 1);
+											showLog(sx3, sy3, 2);
+											showLog(sx4, sy4, 3);
+											showLog(sx5, sy5, 4);
+											loadCards();
+										}
+									}
+									else{
+										drawCardOne(x5, y5, 4);
+										showLog(sx1, sy1, 0);
+										showLog(sx2, sy2, 1);
+										showLog(sx3, sy3, 2);
+										showLog(sx4, sy4, 3);
+										showLog(sx5, sy5, 4);
+										loadCards();
+									}
+								}
+								else{
+									drawCardOne(x5, y5, 4);
+									showLog(sx1, sy1, 0);
+									showLog(sx2, sy2, 1);
+									showLog(sx3, sy3, 2);
+									showLog(sx4, sy4, 3);
+									showLog(sx5, sy5, 4);
+									loadCards();
+								}
+							}
+							else{
+								drawCardOne(x1, y1, 0);
+								showLog(sx1, sy1, 0);
+								showLog(sx2, sy2, 1);
+								showLog(sx3, sy3, 2);
+								showLog(sx4, sy4, 3);
+								showLog(sx5, sy5, 4);
+								loadCards();
+							}
+						}
+						else{
+							drawCardOne(x5, y5, 4);
+							showLog(sx1, sy1, 0);
+							showLog(sx2, sy2, 1);
+							showLog(sx3, sy3, 2);
+							showLog(sx4, sy4, 3);
+							showLog(sx5, sy5, 4);
+							loadCards();
+						}
+					}
+					else{
+						drawCardOne(x5, y5, 4);
+						showLog(sx1, sy1, 0);
+						showLog(sx2, sy2, 1);
+						showLog(sx3, sy3, 2);
+						showLog(sx4, sy4, 3);
+						showLog(sx5, sy5, 4);
+						loadCards();
+					}
+					if (cx <= x6 + 100){
+						if (cx >= x6){
+							if (CardOne.length >= 6){
+								if (cy <= y6 + 190){
+									if (cy >= y6){
+										if (selected6 == false){
+											selected6 = true;
+											var PL = pendingOne.length;
+											pendingOne[PL] = CardOne[5];
+											y6 = y6 - 30;
+											drawCardOne(x6, y6, 5);
+											showLog(sx1, sy1, 0);
+											showLog(sx2, sy2, 1);
+											showLog(sx3, sy3, 2);
+											showLog(sx4, sy4, 3);
+											showLog(sx5, sy5, 4);
+											loadCards();
+										}
+										else{
+											selected6 = false;
+											linearSearchOne(5);
+											y6 = y6 + 30;
+											drawCardOne(x6, y6, 5);
+											showLog(sx1, sy1, 0);
+											showLog(sx2, sy2, 1);
+											showLog(sx3, sy3, 2);
+											showLog(sx4, sy4, 3);
+											showLog(sx5, sy5, 4);
+											loadCards();
+										}
+									}
+									else{
+										drawCardOne(x6, y6, 5);
+										showLog(sx1, sy1, 0);
+										showLog(sx2, sy2, 1);
+										showLog(sx3, sy3, 2);
+										showLog(sx4, sy4, 3);
+										showLog(sx5, sy5, 4);
+										loadCards();
+									}
+								}
+								else{
+									drawCardOne(x6, y6, 5);
+									showLog(sx1, sy1, 0);
+									showLog(sx2, sy2, 1);
+									showLog(sx3, sy3, 2);
+									showLog(sx4, sy4, 3);
+									showLog(sx5, sy5, 4);
+									loadCards();
+								}
+							}
+							else{
+								drawCardOne(x1, y1, 0);
+								showLog(sx1, sy1, 0);
+								showLog(sx2, sy2, 1);
+								showLog(sx3, sy3, 2);
+								showLog(sx4, sy4, 3);
+								showLog(sx5, sy5, 4);
+								loadCards();
+							}
+						}
+						else{
+							drawCardOne(x6, y6, 5);
+							showLog(sx1, sy1, 0);
+							showLog(sx2, sy2, 1);
+							showLog(sx3, sy3, 2);
+							showLog(sx4, sy4, 3);
+							showLog(sx5, sy5, 4);
+							loadCards();
+						}
+					}
+					else{
+						drawCardOne(x6, y6, 5);
+						showLog(sx1, sy1, 0);
+						showLog(sx2, sy2, 1);
+						showLog(sx3, sy3, 2);
+						showLog(sx4, sy4, 3);
+						showLog(sx5, sy5, 4);
+						loadCards();
+					}
+					if (cx <= x7 + 100){
+						if (cx >= x7){
+							if (CardOne.length >= 7){
+								if (cy <= y7 + 190){
+									if (cy >= y7){
+										if (selected7 == false){
+											selected7 = true;
+											var PL = pendingOne.length;
+											pendingOne[PL] = CardOne[6];
+											y7 = y7 - 30;
+											drawCardOne(x7, y7, 6);
+											showLog(sx1, sy1, 0);
+											showLog(sx2, sy2, 1);
+											showLog(sx3, sy3, 2);
+											showLog(sx4, sy4, 3);
+											showLog(sx5, sy5, 4);
+											loadCards();
+										}
+										else{
+											selected7 = false;
+											linearSearchOne(6);
+											y7 = y7 + 30;
+											drawCardOne(x7, y7, 6);
+											showLog(sx1, sy1, 0);
+											showLog(sx2, sy2, 1);
+											showLog(sx3, sy3, 2);
+											showLog(sx4, sy4, 3);
+											showLog(sx5, sy5, 4);
+											loadCards();
+										}
+									}
+									else{
+										drawCardOne(x7, y7, 6);
+										showLog(sx1, sy1, 0);
+										showLog(sx2, sy2, 1);
+										showLog(sx3, sy3, 2);
+										showLog(sx4, sy4, 3);
+										showLog(sx5, sy5, 4);
+										loadCards();
+									}
+								}
+								else{
+									drawCardOne(x7, y7, 6);
+									showLog(sx1, sy1, 0);
+									showLog(sx2, sy2, 1);
+									showLog(sx3, sy3, 2);
+									showLog(sx4, sy4, 3);
+									showLog(sx5, sy5, 4);
+									loadCards();
+								}
+							}
+							else{
+								drawCardOne(x1, y1, 0);
+								showLog(sx1, sy1, 0);
+								showLog(sx2, sy2, 1);
+								showLog(sx3, sy3, 2);
+								showLog(sx4, sy4, 3);
+								showLog(sx5, sy5, 4);
+								loadCards();
+							}
+						}
+						else{
+							drawCardOne(x7, y7, 6);
+							showLog(sx1, sy1, 0);
+							showLog(sx2, sy2, 1);
+							showLog(sx3, sy3, 2);
+							showLog(sx4, sy4, 3);
+							showLog(sx5, sy5, 4);
+							loadCards();
+						}
+					}
+					else{
+						drawCardOne(x7, y7, 6);
+						showLog(sx1, sy1, 0);
+						showLog(sx2, sy2, 1);
+						showLog(sx3, sy3, 2);
+						showLog(sx4, sy4, 3);
+						showLog(sx5, sy5, 4);
+						loadCards();
+					}
+					if (cx <= x8 + 100){
+						if (cx >= x8){
+							if (CardOne.length >= 8){
+								if (cy <= y8 + 190){
+									if (cy >= y8){
+										if (selected8 == false){
+											selected8 = true;
+											var PL = pendingOne.length;
+											pendingOne[PL] = CardOne[7];
+											y8 = y8 - 30;
+											drawCardOne(x8, y8, 7);
+											showLog(sx1, sy1, 0);
+											showLog(sx2, sy2, 1);
+											showLog(sx3, sy3, 2);
+											showLog(sx4, sy4, 3);
+											showLog(sx5, sy5, 4);
+											loadCards();
+										}
+										else{
+											selected8 = false;
+											linearSearchOne(7);
+											y8 = y8 + 30;
+											drawCardOne(x8, y8, 7);
+											showLog(sx1, sy1, 0);
+											showLog(sx2, sy2, 1);
+											showLog(sx3, sy3, 2);
+											showLog(sx4, sy4, 3);
+											showLog(sx5, sy5, 4);
+											loadCards();
+										}
+									}
+									else{
+										drawCardOne(x8, y8, 7);
+										showLog(sx1, sy1, 0);
+										showLog(sx2, sy2, 1);
+										showLog(sx3, sy3, 2);
+										showLog(sx4, sy4, 3);
+										showLog(sx5, sy5, 4);
+										loadCards();
+									}
+								}
+								else{
+									drawCardOne(x8, y8, 7);
+									showLog(sx1, sy1, 0);
+									showLog(sx2, sy2, 1);
+									showLog(sx3, sy3, 2);
+									showLog(sx4, sy4, 3);
+									showLog(sx5, sy5, 4);
+									loadCards();
+								}
+							}
+							else{
+								drawCardOne(x1, y1, 0);
+								showLog(sx1, sy1, 0);
+								showLog(sx2, sy2, 1);
+								showLog(sx3, sy3, 2);
+								showLog(sx4, sy4, 3);
+								showLog(sx5, sy5, 4);
+								loadCards();
+							}
+						}
+						else{
+							drawCardOne(x8, y8, 7);
+							showLog(sx1, sy1, 0);
+							showLog(sx2, sy2, 1);
+							showLog(sx3, sy3, 2);
+							showLog(sx4, sy4, 3);
+							showLog(sx5, sy5, 4);
+							loadCards();
+						}
+					}
+					else{
+						drawCardOne(x8, y8, 7);
+						showLog(sx1, sy1, 0);
+						showLog(sx2, sy2, 1);
+						showLog(sx3, sy3, 2);
+						showLog(sx4, sy4, 3);
+						showLog(sx5, sy5, 4);
+						loadCards();
+					}
+					if (cx <= x9 + 100){
+						if (cx >= x9){
+							if (CardOne.length >= 9){
+								if (cy <= y9 + 190){
+									if (cy >= y9){
+										if (selected9 == false){
+											selected9 = true;
+											var PL = pendingOne.length;
+											pendingOne[PL] = CardOne[8];
+											y9 = y9 - 30;
+											drawCardOne(x9, y9, 8);
+											showLog(sx1, sy1, 0);
+											showLog(sx2, sy2, 1);
+											showLog(sx3, sy3, 2);
+											showLog(sx4, sy4, 3);
+											showLog(sx5, sy5, 4);
+											loadCards();
+										}
+										else{
+											selected9 = false;
+											linearSearchOne(8);
+											y9 = y9 + 30;
+											drawCardOne(x9, y9, 8);
+											showLog(sx1, sy1, 0);
+											showLog(sx2, sy2, 1);
+											showLog(sx3, sy3, 2);
+											showLog(sx4, sy4, 3);
+											showLog(sx5, sy5, 4);
+											loadCards();
+										}
+									}
+									else{
+										drawCardOne(x9, y9, 8);
+										showLog(sx1, sy1, 0);
+										showLog(sx2, sy2, 1);
+										showLog(sx3, sy3, 2);
+										showLog(sx4, sy4, 3);
+										showLog(sx5, sy5, 4);
+										loadCards();
+									}
+								}
+								else{
+									drawCardOne(x9, y9, 8);
+									showLog(sx1, sy1, 0);
+									showLog(sx2, sy2, 1);
+									showLog(sx3, sy3, 2);
+									showLog(sx4, sy4, 3);
+									showLog(sx5, sy5, 4);
+									loadCards();
+								}
+							}
+							else{
+								drawCardOne(x1, y1, 0);
+								showLog(sx1, sy1, 0);
+								showLog(sx2, sy2, 1);
+								showLog(sx3, sy3, 2);
+								showLog(sx4, sy4, 3);
+								showLog(sx5, sy5, 4);
+								loadCards();
+							}
+						}
+						else{
+							drawCardOne(x9, y9, 8);
+							showLog(sx1, sy1, 0);
+							showLog(sx2, sy2, 1);
+							showLog(sx3, sy3, 2);
+							showLog(sx4, sy4, 3);
+							showLog(sx5, sy5, 4);
+							loadCards();
+						}
+					}
+					else{
+						drawCardOne(x9, y9, 8);
+						showLog(sx1, sy1, 0);
+						showLog(sx2, sy2, 1);
+						showLog(sx3, sy3, 2);
+						showLog(sx4, sy4, 3);
+						showLog(sx5, sy5, 4);
+						loadCards();
+					}
+					if (cx <= x10 + 100){
+						if (cx >= x10){
+							if (CardOne.length >= 10){
+								if (cy <= y10 + 190){
+									if (cy >= y10){
+										if (selected10 == false){
+											selected10 = true;
+											var PL = pendingOne.length;
+											pendingOne[PL] = CardOne[9];
+											y10 = y10 - 30;
+											drawCardOne(x10, y10, 9);
+											showLog(sx1, sy1, 0);
+											showLog(sx2, sy2, 1);
+											showLog(sx3, sy3, 2);
+											showLog(sx4, sy4, 3);
+											showLog(sx5, sy5, 4);
+											loadCards();
+										}
+										else{
+											selected10 = false;
+											linearSearchOne(9);
+											y10 = y10 + 30;
+											drawCardOne(x10, y10, 9);
+											showLog(sx1, sy1, 0);
+											showLog(sx2, sy2, 1);
+											showLog(sx3, sy3, 2);
+											showLog(sx4, sy4, 3);
+											showLog(sx5, sy5, 4);
+											loadCards();
+										}
+									}
+									else{
+										drawCardOne(x10, y10, 9);
+										showLog(sx1, sy1, 0);
+										showLog(sx2, sy2, 1);
+										showLog(sx3, sy3, 2);
+										showLog(sx4, sy4, 3);
+										showLog(sx5, sy5, 4);
+										loadCards();
+									}
+								}
+								else{
+									drawCardOne(x10, y10, 9);
+									showLog(sx1, sy1, 0);
+									showLog(sx2, sy2, 1);
+									showLog(sx3, sy3, 2);
+									showLog(sx4, sy4, 3);
+									showLog(sx5, sy5, 4);
+									loadCards();
+								}
+							}
+							else{
+								drawCardOne(x1, y1, 0);
+								showLog(sx1, sy1, 0);
+								showLog(sx2, sy2, 1);
+								showLog(sx3, sy3, 2);
+								showLog(sx4, sy4, 3);
+								showLog(sx5, sy5, 4);
+								loadCards();
+							}
+						}
+						else{
+							drawCardOne(x10, y10, 9);
+							showLog(sx1, sy1, 0);
+							showLog(sx2, sy2, 1);
+							showLog(sx3, sy3, 2);
+							showLog(sx4, sy4, 3);
+							showLog(sx5, sy5, 4);
+							loadCards();
+						}
+					}
+					else{
+						drawCardOne(x10, y10, 9);
+						showLog(sx1, sy1, 0);
+						showLog(sx2, sy2, 1);
+						showLog(sx3, sy3, 2);
+						showLog(sx4, sy4, 3);
+						showLog(sx5, sy5, 4);
+						loadCards();
+					}
+					if (cx <= x11 + 100){
+						if (cx >= x11){
+							if (CardOne.length >= 11){
+								if (cy <= y11 + 190){
+									if (cy >= y11){
+										if (selected11 == false){
+											selected11 = true;
+											var PL = pendingOne.length;
+											pendingOne[PL] = CardOne[10];
+											y11 = y11 - 30;
+											drawCardOne(x11, y11, 10);
+											showLog(sx1, sy1, 0);
+											showLog(sx2, sy2, 1);
+											showLog(sx3, sy3, 2);
+											showLog(sx4, sy4, 3);
+											showLog(sx5, sy5, 4);
+											loadCards();
+										}
+										else{
+											selected11 = false;
+											linearSearchOne(10);
+											y11 = y11 + 30;
+											drawCardOne(x11, y11, 10);
+											showLog(sx1, sy1, 0);
+											showLog(sx2, sy2, 1);
+											showLog(sx3, sy3, 2);
+											showLog(sx4, sy4, 3);
+											showLog(sx5, sy5, 4);
+											loadCards();
+										}
+									}
+									else{
+										drawCardOne(x11, y11, 10);
+										showLog(sx1, sy1, 0);
+										showLog(sx2, sy2, 1);
+										showLog(sx3, sy3, 2);
+										showLog(sx4, sy4, 3);
+										showLog(sx5, sy5, 4);
+										loadCards();
+									}
+								}
+								else{
+									drawCardOne(x11, y11, 10);
+									showLog(sx1, sy1, 0);
+									showLog(sx2, sy2, 1);
+									showLog(sx3, sy3, 2);
+									showLog(sx4, sy4, 3);
+									showLog(sx5, sy5, 4);
+									loadCards();
+								}
+							}
+							else{
+								drawCardOne(x1, y1, 0);
+								showLog(sx1, sy1, 0);
+								showLog(sx2, sy2, 1);
+								showLog(sx3, sy3, 2);
+								showLog(sx4, sy4, 3);
+								showLog(sx5, sy5, 4);
+								loadCards();
+							}
+						}
+						else{
+							drawCardOne(x11, y11, 10);
+							showLog(sx1, sy1, 0);
+							showLog(sx2, sy2, 1);
+							showLog(sx3, sy3, 2);
+							showLog(sx4, sy4, 3);
+							showLog(sx5, sy5, 4);
+							loadCards();
+						}
+					}
+					else{
+						drawCardOne(x11, y11, 10);
+						showLog(sx1, sy1, 0);
+						showLog(sx2, sy2, 1);
+						showLog(sx3, sy3, 2);
+						showLog(sx4, sy4, 3);
+						showLog(sx5, sy5, 4);
+						loadCards();
+					}
+					if (cx <= x12 + 100){
+						if (cx >= x12){
+							if (CardOne.length >= 12){
+								if (cy <= y12 + 190){
+									if (cy >= y12){
+										if (selected12 == false){
+											selected12 = true;
+											var PL = pendingOne.length;
+											pendingOne[PL] = CardOne[11];
+											y12 = y12 - 30;
+											drawCardOne(x12, y12, 11);
+											showLog(sx1, sy1, 0);
+											showLog(sx2, sy2, 1);
+											showLog(sx3, sy3, 2);
+											showLog(sx4, sy4, 3);
+											showLog(sx5, sy5, 4);
+											loadCards();
+										}
+										else{
+											selected12 = false;
+											linearSearchOne(11);
+											y12 = y12 + 30;
+											drawCardOne(x12, y12, 11);
+											showLog(sx1, sy1, 0);
+											showLog(sx2, sy2, 1);
+											showLog(sx3, sy3, 2);
+											showLog(sx4, sy4, 3);
+											showLog(sx5, sy5, 4);
+											loadCards();
+										}
+									}
+									else{
+										drawCardOne(x12, y12, 11);
+										showLog(sx1, sy1, 0);
+										showLog(sx2, sy2, 1);
+										showLog(sx3, sy3, 2);
+										showLog(sx4, sy4, 3);
+										showLog(sx5, sy5, 4);
+										loadCards();
+									}
+								}
+								else{
+									drawCardOne(x12, y12, 11);
+									showLog(sx1, sy1, 0);
+									showLog(sx2, sy2, 1);
+									showLog(sx3, sy3, 2);
+									showLog(sx4, sy4, 3);
+									showLog(sx5, sy5, 4);
+									loadCards();
+								}
+							}
+							else{
+								drawCardOne(x1, y1, 0);
+								showLog(sx1, sy1, 0);
+								showLog(sx2, sy2, 1);
+								showLog(sx3, sy3, 2);
+								showLog(sx4, sy4, 3);
+								showLog(sx5, sy5, 4);
+								loadCards();
+							}
+						}
+						else{
+							drawCardOne(x12, y12, 11);
+							showLog(sx1, sy1, 0);
+							showLog(sx2, sy2, 1);
+							showLog(sx3, sy3, 2);
+							showLog(sx4, sy4, 3);
+							showLog(sx5, sy5, 4);
+							loadCards();
+						}
+					}
+					else{
+						drawCardOne(x12, y12, 11);
+						showLog(sx1, sy1, 0);
+						showLog(sx2, sy2, 1);
+						showLog(sx3, sy3, 2);
+						showLog(sx4, sy4, 3);
+						showLog(sx5, sy5, 4);
+						loadCards();
+					}
+					if (cx <= x13 + 100){
+						if (cx >= x13){
+							if (CardOne.length >= 13){
+								if (cy <= y13 + 190){
+									if (cy >= y13){
+										if (selected13 == false){
+											selected13 = true;
+											var PL = pendingOne.length;
+											pendingOne[PL] = CardOne[12];
+											y13 = y13 - 30;
+											drawCardOne(x13, y13, 12);
+											showLog(sx1, sy1, 0);
+											showLog(sx2, sy2, 1);
+											showLog(sx3, sy3, 2);
+											showLog(sx4, sy4, 3);
+											showLog(sx5, sy5, 4);
+											loadCards();
+										}
+										else{
+											selected13 = false;
+											linearSearchOne(12);
+											y13 = y13 + 30;
+											drawCardOne(x13, y13, 12);
+											showLog(sx1, sy1, 0);
+											showLog(sx2, sy2, 1);
+											showLog(sx3, sy3, 2);
+											showLog(sx4, sy4, 3);
+											showLog(sx5, sy5, 4);
+											loadCards();
+										}
+									}
+									else{
+										drawCardOne(x13, y13, 12);
+										showLog(sx1, sy1, 0);
+										showLog(sx2, sy2, 1);
+										showLog(sx3, sy3, 2);
+										showLog(sx4, sy4, 3);
+										showLog(sx5, sy5, 4);
+										loadCards();
+									}
+								}
+								else{
+									drawCardOne(x13, y13, 12);
+									showLog(sx1, sy1, 0);
+									showLog(sx2, sy2, 1);
+									showLog(sx3, sy3, 2);
+									showLog(sx4, sy4, 3);
+									showLog(sx5, sy5, 4);
+									loadCards();
+								}
+							}
+							else{
+								drawCardOne(x13, y13, 0);
+								showLog(sx1, sy1, 0);
+								showLog(sx2, sy2, 1);
+								showLog(sx3, sy3, 2);
+								showLog(sx4, sy4, 3);
+								showLog(sx5, sy5, 4);
+								loadCards();
+							}
+						}
+						else{
+							drawCardOne(x13, y13, 12);
+							showLog(sx1, sy1, 0);
+							showLog(sx2, sy2, 1);
+							showLog(sx3, sy3, 2);
+							showLog(sx4, sy4, 3);
+							showLog(sx5, sy5, 4);
+							loadCards();
+						}
+					}
+					else{
+						drawCardOne(x13, y13, 12);
+						showLog(sx1, sy1, 0);
+						showLog(sx2, sy2, 1);
+						showLog(sx3, sy3, 2);
+						showLog(sx4, sy4, 3);
+						showLog(sx5, sy5, 4);
+						loadCards();
+					}
+				}
+				else{
+					drawCardOne(x1, y1, 0);
+					drawCardOne(x2, y2, 1);
+					drawCardOne(x3, y3, 2);
+					drawCardOne(x4, y4, 3);
+					drawCardOne(x5, y5, 4);
+					drawCardOne(x6, y6, 5);
+					drawCardOne(x7, y7, 6);
+					drawCardOne(x8, y8, 7);
+					drawCardOne(x9, y9, 8);
+					drawCardOne(x10, y10, 9);
+					drawCardOne(x11, y11, 10);
+					drawCardOne(x12, y12, 11);
+					drawCardOne(x13, y13, 12);
+					showLog(sx1, sy1, 0);
+					showLog(sx2, sy2, 1);
+					showLog(sx3, sy3, 2);
+					showLog(sx4, sy4, 3);
+					showLog(sx5, sy5, 4);
+					loadCards();
+				}
+				console.log(pendingOne);
+			}
+
+			function checkTwo(){//checks if the player can play the cards in this turn
+				CL = pendingOne.length;//Current length of array pendingOne
+				CLPL = lastPlay.length;//current length of array Last Play
+				if (CL > 0){
+					if (CL <= 13){
+						if (Large == true){
+							if (CL == 1){
+								play = true;
+								document.getElementById("buttonPlay").style.color = "rgba(0, 0, 0, 0)";
+								drawButton();
+							}
+							else if (CL == 2){
+								checkThree();
+								if (valid == true){
+									play = true;
+									document.getElementById("buttonPlay").style.color = "rgba(0, 0, 0, 0)";
+									drawButton();
+								}
+								else{
+									play = false;
+									document.getElementById("buttonPlay").style.color = "rgba(0, 0, 0, 0)";
+									drawButton();
+								}
+							}
+							else if (CL == 3){
+								checkThree();
+								if (valid == true){
+									play = true;
+									document.getElementById("buttonPlay").style.color = "rgba(0, 0, 0, 0)";
+									drawButton();
+								}
+								else{
+									play = false;
+									document.getElementById("buttonPlay").style.color = "rgba(0, 0, 0, 0)";
+									drawButton();
+								}
+							}
+							else if (CL == 5){
+								checkThree()
+								if (valid == true){
+									play = true;
+									document.getElementById("buttonPlay").style.color = "rgba(0, 0, 0, 0)";
+									drawButton();
+								}
+								else{
+									play = false;
+									document.getElementById("buttonPlay").style.color = "rgba(0, 0, 0, 0)";
+									drawButton();
+								}
+							}
+							else if (CL == 13){
+								checkThree()
+								if (valid == true){
+									play = true;
+									document.getElementById("buttonPlay").style.color = "rgba(0, 0, 0, 0)";
+									drawButton();
+								}
+								else{
+									play = false;
+									document.getElementById("buttonPlay").style.color = "rgba(0, 0, 0, 0)";
+									drawButton();
+								}
+							}
+							else{
+								play = false;
+								document.getElementById("buttonPlay").style.color = "rgba(0, 0, 0, 0)";
+								drawButton();
+							}
+						}
+						else{
+							checkThree();
+							CL = pendingOne.length;
+							if (CL == 1){
+								if (CLPL == 1){
+									if (pendingOne[0] > lastPlay[0]){
+										play = true;
+										document.getElementById("buttonPlay").style.color = "rgba(0, 0, 0, 0)";
+										drawButton();
+									}
+									else{
+										play = false;
+										document.getElementById("buttonPlay").style.color = "rgba(0, 0, 0, 0)";
+										drawButton();
+									}
+								}
+								else{
+									play = false;
+									document.getElementById("buttonPlay").style.color = "rgba(0, 0, 0, 0)";
+									drawButton();
+								}
+							}
+							else if (CL == 2){
+								if (CLPL == 2){
+									if (CLPL = 2){
+										CL -= 1;
+										CLPL -= 1;
+										if (pendingOne[CL] > lastPlay[CLPL]){
+											checkThree();
+											if (valid == true){
+												play = true;
+												document.getElementById("buttonPlay").style.color = "rgba(0, 0, 0, 0)";
+												drawButton();
+											}
+											else{
+												play = false;
+												document.getElementById("buttonPlay").style.color = "rgba(0, 0, 0, 0)";
+												drawButton();
+											}
+										}
+										else{
+											play = false;
+											document.getElementById("buttonPlay").style.color = "rgba(0, 0, 0, 0)";
+											drawButton();
+										}
+									}
+									else{
+										checkThree();
+										if (valid == true){
+											CL -= 1;
+											CLPL -= 1;
+											if (pendingOne[CL] > lastPlay[CLPL]){
+												play = true;
+												document.getElementById("buttonPlay").style.color = "rgba(0, 0, 0, 0)";
+												drawButton();
+											}
+											else if	(pendingOne[CL] == lastPlay[CLPL]){
+												CL = CL - 1;
+												CLPL = CLPL - 1;
+												if (pendingOne[CL] > lastPlay[CLPL]){
+													play = true;
+													document.getElementById("buttonPlay").style.color = "rgba(0, 0, 0, 0)";
+													drawButton();
+												}
+												else{
+													play = false;
+													document.getElementById("buttonPlay").style.color = "rgba(0, 0, 0, 0)";
+													drawButton();
+												}
+											}
+											else{	
+												play = false;
+												document.getElementById("buttonPlay").style.color = "rgba(0, 0, 0, 0)";
+												drawButton();
+											}
+										}
+										else{
+											play = false;
+											document.getElementById("buttonPlay").style.color = "rgba(0, 0, 0, 0)";
+											drawButton();
+										}
+									}
+								}
+								else{
+									play = false;
+									document.getElementById("buttonPlay").style.color = "rgba(0, 0, 0, 0)";
+									drawButton();
+								}
+							}
+							else if (CL == 3){
+								if (CLPL == 3){
+									if (CLPL = 3){
+										CL -= 1;
+										CLPL -= 1;
+										if (pendingOne[CL] > lastPlay[CLPL]){
+											checkThree();
+											if (valid == true){
+												play = true;
+												document.getElementById("buttonPlay").style.color = "rgba(0, 0, 0, 0)";
+												drawButton();
+											}
+											else{
+												play = false;
+												document.getElementById("buttonPlay").style.color = "rgba(0, 0, 0, 0)";
+												drawButton();
+											}
+										}
+										else{
+											play = false;
+											document.getElementById("buttonPlay").style.color = "rgba(0, 0, 0, 0)";
+											drawButton();
+										}
+									}
+									else{
+										checkThree();
+										if (valid == true){
+											CL -= 1;
+											CLPL -= 1;
+											if (pendingOne[CL] > lastPlay[CLPL]){
+												play = true;
+												document.getElementById("buttonPlay").style.color = "rgba(0, 0, 0, 0)";
+												drawButton();
+											}
+											else if (pendingOne[CL - 1] > lastPlay[CLPL - 1]){
+												play = true;
+												document.getElementById("buttonPlay").style.color = "rgba(0, 0, 0, 0)";
+												drawButton();
+											}
+											else if (pendingOne[CL - 2] > lastPlay[CLPL - 2]){
+												play = true;
+												document.getElementById("buttonPlay").style.color = "rgba(0, 0, 0, 0)";
+												drawButton();
+											}
+											else{
+												play = false;
+												document.getElementById("buttonPlay").style.color = "rgba(0, 0, 0, 0)";
+												drawButton();
+											}
+										}
+										else{
+											play = false;
+											document.getElementById("buttonPlay").style.color = "rgba(0, 0, 0, 0)";
+											drawButton();
+										}
+									}
+								}
+								else{
+									play = false;
+									document.getElementById("buttonPlay").style.color = "rgba(0, 0, 0, 0)";
+									drawButton();
+								}
+							}
+							else if (CL == 5){
+								if (CLPL == 5){
+									if (CLPL = 5){
+										CL -= 1;
+										CLPL -= 1;
+										if (pendingOne[CL] > lastPlay[CLPL]){
+											checkThree();
+											if (valid == true){
+												play = true;
+												document.getElementById("buttonPlay").style.color = "rgba(0, 0, 0, 0)";
+												drawButton();
+											}
+											else{
+												play = false;
+												document.getElementById("buttonPlay").style.color = "rgba(0, 0, 0, 0)";
+												drawButton();
+											}
+										}
+										else{
+											play = false;
+											document.getElementById("buttonPlay").style.color = "rgba(0, 0, 0, 0)";
+											drawButton();
+										}
+									}
+									else{
+										checkThree();
+										if (valid == true){
+											CL -= 1;
+											CLPL -= 1;
+											if (pendingOne[CL] > lastPlay[CLPL]){
+												play = true;
+												document.getElementById("buttonPlay").style.color = "rgba(0, 0, 0, 0)";
+												drawButton();
+											}
+											else if (pendingOne[CL - 1] > lastPlay[CLPL - 1]){
+												play = true;
+												document.getElementById("buttonPlay").style.color = "rgba(0, 0, 0, 0)";
+												drawButton();
+											}
+											else if (pendingOne[CL - 2] > lastPlay[CLPL - 2]){
+												play = true;
+												document.getElementById("buttonPlay").style.color = "rgba(0, 0, 0, 0)";
+												drawButton();
+											}
+											else{
+												play = false;
+												document.getElementById("buttonPlay").style.color = "rgba(0, 0, 0, 0)";
+												drawButton();
+											}
+										}
+										else{
+											play = false;
+											document.getElementById("buttonPlay").style.color = "rgba(0, 0, 0, 0)";
+											drawButton();
+										}
+									}
+								}
+								else{
+									play = false;
+									document.getElementById("buttonPlay").style.color = "rgba(0, 0, 0, 0)";
+									drawButton();
+								}
+							}
+							else if (CL == 13){
+								if (CLPL == 13){
+									if (CLPL = 13){
+										checkThree()
+										if (valid == true){
+											play = true;
+											document.getElementById("buttonPlay").style.color = "rgba(0, 0, 0, 0)";
+											drawButton();
+										}
+										else{
+											play = false;
+											document.getElementById("buttonPlay").style.color = "rgba(0, 0, 0, 0)";
+											drawButton();
+										}
+									}
+									else{
+										checkThree();
+										if (valid = true){
+											CL -= 1;
+											CLPL -= 1;
+											if (pendingOne[CL] > lastPlay[CLPL]){
+												play = true;
+												document.getElementById("buttonPlay").style.color = "rgba(0, 0, 0, 0)";
+												drawButton();
+											}
+											else{
+												play = false;
+												document.getElementById("buttonPlay").style.color = "rgba(0, 0, 0, 0)";
+												drawButton();
+											}
+										}
+										else{
+											play = false;
+											document.getElementById("buttonPlay").style.color = "rgba(0, 0, 0, 0)";
+											drawButton();
+										}
+									}
+								}
+								else{
+									play = false;
+									document.getElementById("buttonPlay").style.color = "rgba(0, 0, 0, 0)";
+									drawButton();
+								}
+							}
+							else{
+								play = false;
+								document.getElementById("buttonPlay").style.color = "rgba(0, 0, 0, 0)";
+								drawButton();
+							}
+						}
+					}
+					else{
+						play = false;
+						document.getElementById("buttonPlay").style.color = "rgba(0, 0, 0, 0)";
+						drawButton();
+					}
+				}
+				else{
+					play = false;
+					document.getElementById("buttonPlay").style.color = "rgba(0, 0, 0, 0)";
+					drawButton();
+				}
+			}
+		
+			function checkThree(){//checks if multiple cards are selected they can form a combination or not.
+				swapped5 = true;//always reset this variable to keep card sorting working. 
+				cardSortingFive();//In this game, the order of the cards if Diamond < Club < Heart < Spade.  
+				CL = pendingOne.length;
+				if (CL == 2){//validating the combination of 2 
+					if (pendingOne[1]%2 === 0){//If the highest card is the black card, eg Club Spade. 
+						if (pendingOne[1]%4 === 0){//If the highest is a Spade, there are 3 scenarios that the combination is valid. 
+							if (pendingOne[1] - pendingOne[0] == 1){//If the lower card is the red card, the combination is valid. 
+								valid = true;
+							}
+							else if (pendingOne[1] - pendingOne[0] == 2){
+								valid = true;
+							}
+							else if (pendingOne[1] - pendingOne[0] == 3){
+								valid = true;
+							}
+							else{ 
+								valid = false;
+							}
+						}
+						else{//if the highest is a club, there is only 1 scenario that the combination is valid. 
+							if (pendingOne[1] - pendingOne[0] == 1){//If the lower card is the red card, the combination is valid. 
+								valid = true;
+							}
+							else{
+								valid = false;
+							}
+						}
+					}
+					else{//If the highest card in the combination is a red card, eg Diamond Heart.
+						var upper = pendingOne[1] + 1;
+						var lower = pendingOne[1] - 1;
+						if (upper%4 === 0){//check if the highest card is Heart, as check if the higher card of the highest card in the combination array is a Spade card. 
+							if (pendingOne[1] - pendingOne[0] == 1){//if the highest is Heart, there are 2 scenarios where the combination is valid. 
+								valid = true;//if yes, the combination is valid. 
+							}
+							else if (pendingOne[1] - pendingOne[0] == 2){
+								valid = true;
+							}
+							else{
+								valid = false;//if not, the combination is invalid. 
+							}
+						}
+						else if (lower%4 === 0){//check if the highest card in the combination is Diamond. 
+							valid = false;//if yes, it would not form a valid 2-cards combination at all. 
+						}
+					}
+				}
+				else if (CL == 3){//validating the combination of 3 
+					if (pendingOne[2]%2 === 0){//If the highest card is the black card, eg Club Spade. 
+						if (pendingOne[2]%4 === 0){//if the highest is a Spade. 
+							if (pendingOne[2] - pendingOne[1] == 1){//if the lower one is a Heart with the same number. 
+								if (pendingOne[1] - pendingOne[0] == 1){//if a lowest one is a Club with the same number.
+									valid = true;
+								}
+								else if (pendingOne[1] - pendingOne[0] == 2){//or if it is a Diamond with the same number.
+									valid = true;
+								}
+								else{
+									valid = false;
+								}
+							}
+							else if (pendingOne[2] - pendingOne[1] == 2){//if the lower one is a Club with the same number. 
+								if (pendingOne[1] - pendingOne[0] == 1){//if the lowest one is a Diamond with the same number. 
+									valid = true;
+								}
+								else{
+									valid = false;
+								}
+							}
+							else{
+								valid = false;
+							}
+						}
+						else{
+							valid = false;//if the highest card is a Club, it will not form a valid 3-cards combination. 
+						}
+					}
+					else{//If the highest card is a red card. 
+						var upper = pendingOne[2] + 1;
+						if (upper%4 === 0){//check if the highest card is Heart. 
+							if (pendingOne[2] - pendingOne[1] == 1){//if the lower card is a Club. 
+								if (pendingOne[1] - pendingOne[0] == 1){//if the lowest card is a Diamond. 
+									valid = true;
+								}
+								else{
+									valid = false;
+								}
+							}
+							else{
+								valid = false;
+							}
+						}
+						else{//if the highest card is a Diamond
+							valid = false;//it would not form a valid 3-cards combination. 
+						}
+					}
+				}
+				else if (CL == 5){//validating the combination of 5
+					checkThreeOne();//there are total of 5 scenarios where a 5 cards combination is valid. 
+					if (valid == false){//I seperated each scenatios into individual validation functions. 
+						checkThreeTwo();
+						if (valid == false){
+							checkThreeThree();
+							if (valid == false){
+								checkThreeFour();
+								if (valid == false){
+									checkThreeFive();
+								}
+							}
+						}
+					}
+				}
+				else if (CL == 13){//validating the combination of 13. 
+					checkThreeSix();
+					if (valid == false){
+						checkThreeSeven();
+					}
+				}
+				else{
+					valid = false;
+				}
+			}
+			
+			function checkThreeOne(){//checks for a common 5 cards combination, where there are 3 cards of same number with different suits, combining a pair of same number and different suits.
+				if (pendingOne[4]%2 === 0){//check if the highest card is a black card
+					if (pendingOne[4]%4 === 0){//check if the highest card is a spade
+						if (pendingOne[4] - pendingOne[3] == 1){
+							if (pendingOne[3] - pendingOne[2] == 1){//begin check 2 cards
+								if (pendingOne[1]%2 === 0){//if yes, begin the check of the 2 cards part
+									if (pendingOne[1]%4 === 0){//check if the second card is a spade
+										if (pendingOne[1] - pendingOne[0] == 1){
+											valid = true;
+										}
+										else if (pendingOne[1] - pendingOne[0] == 2){
+											valid = true;
+										}
+										else if (pendingOne[1] - pendingOne[0] == 3){
+											valid = true;
+										}
+										else{//else if the lower card is the same number, the validation is false
+											valid = false;
+										}
+									}
+									else{//if the highest is a club, there is only 1 scenario that the combination is valid. 
+										if (pendingOne[1] - pendingOne[0] == 1){//If the lower card is the red card, the combination is valid. 
+											valid = true;
+										}
+										else{
+											valid = false;
+										}
+									}
+								}
+								else{//If the highest card in the combination is a red card, eg Diamond Heart.
+									var upper = pendingOne[1] + 1;
+									var lower = pendingOne[1] - 1;
+									if (upper%4 === 0){//check if the highest card is Heart, as check if the higher card of the highest card in the combination array is a Spade card. 
+										if (pendingOne[1] - pendingOne[0] == 1){//if the highest is Heart, there are 2 scenarios where the combination is valid. 
+											valid = true;//if yes, the combination is valid. 
+										}
+										else if (pendingOne[1] - pendingOne[0] == 2){
+											valid = true;
+										}
+										else{
+											valid = false;//if not, the combination is invalid. 
+										}
+									}
+									else if (lower%4 === 0){//check if the highest card in the combination is Diamond. 
+										valid = false;//if yes, it would not form a valid 2-cards combination at all. 
+									}
+								}
+							}
+							else if (pendingOne[3] - pendingOne[2] == 2){//begin check 2 cards
+								if (pendingOne[1]%2 === 0){//if yes, begin the check of the 2 cards part
+									if (pendingOne[1]%4 === 0){//check if the second card is a spade
+										if (pendingOne[1] - pendingOne[0] == 1){
+											valid = true;
+										}
+										else if (pendingOne[1] - pendingOne[0] == 2){
+											valid = true;
+										}
+										else if (pendingOne[1] - pendingOne[0] == 3){
+											valid = true;
+										}
+										else{//else if the lower card is not the same number, the validation is false
+											valid = false;
+										}
+									}
+									else{//if the highest is a club, there is only 1 scenario that the combination is valid. 
+										if (pendingOne[1] - pendingOne[0] == 1){//If the lower card is the red card, the combination is valid. 
+											valid = true;
+										}
+										else{
+											valid = false;
+										}
+									}
+								}
+								else{//If the highest card in the combination is a red card, eg Diamond Heart.
+									var upper = pendingOne[1] + 1;
+									var lower = pendingOne[1] - 1;
+									if (upper%4 === 0){//check if the highest card is Heart, as check if the higher card of the highest card in the combination array is a Spade card. 
+										if (pendingOne[1] - pendingOne[0] == 1){//if the highest is Heart, there are 2 scenarios where the combination is valid. 
+											valid = true;//if yes, the combination is valid. 
+										}
+										else if (pendingOne[1] - pendingOne[0] == 2){
+											valid = true;
+										}
+										else{
+											valid = false;//if not, the combination is invalid. 
+										}
+									}
+									else if (lower%4 === 0){//check if the highest card in the combination is Diamond. 
+										valid = false;//if yes, it would not form a valid 2-cards combination at all. 
+									}
+								}
+							}
+							else{//if no, begin the check if the 3 cards part valiadation
+								if (pendingOne[2]%2 === 0){//If the highest card is the black card, eg Club Spade. 
+									if (pendingOne[2]%4 === 0){//if the highest is a Spade. 
+										if (pendingOne[2] - pendingOne[1] == 1){//if the lower one is a Heart with the same number. 
+											if (pendingOne[1] - pendingOne[0] == 1){//if a lowest one is a Club with the same number.
+												valid = true;
+											}
+											else if (pendingOne[1] - pendingOne[0] == 2){//or if it is a Diamond with the same number.
+												valid = true;
+											}
+											else{
+												valid = false;
+											}
+										}
+										else if (pendingOne[2] - pendingOne[1] == 2){//if the lower one is a Club with the same number. 
+											if (pendingOne[1] - pendingOne[0] == 1){//if the lowest one is a Diamond with the same number. 
+												valid = true;
+											}
+											else{
+												valid = false;
+											}
+										}
+										else{
+											valid = false;
+										}
+									}
+									else{
+										valid = false;//if the highest card is a Club, it will not form a valid 3-cards combination. 
+									}
+								}
+								else{//If the highest card is a red card. 
+									var upper = pendingOne[2] + 1;
+									if (upper%4 === 0){//check if the highest card is Heart. 
+										if (pendingOne[2] - pendingOne[1] == 1){//if the lower card is a Club. 
+											if (pendingOne[1] - pendingOne[0] == 1){//if the lowest card is a Diamond. 
+												valid = true;
+											}
+											else{
+												valid = false;
+											}
+										}
+										else{
+											valid = false;
+										}
+									}
+									else{//if the highest card is a Diamond
+										valid = false;//it would not form a valid 3-cards combination at all. 
+									}
+								}
+							}
+						}
+						else if (pendingOne[4] - pendingOne[3] == 2){//begin check 2 cards
+							if (pendingOne[3] - pendingOne[2] == 1){//check if the part of 3 cards is higher than the 2 cards part
+								if (pendingOne[1]%2 === 0){//if yes, begin the check of the 2 cards part
+									if (pendingOne[1]%4 === 0){//check if the second card is a spade
+										if (pendingOne[1] - pendingOne[0] == 1){
+											valid = true;
+										}
+										else if (pendingOne[1] - pendingOne[0] == 2){
+											valid = true;
+										}
+										else if (pendingOne[1] - pendingOne[0] == 3){
+											valid = true;
+										}
+										else{//else if the lower card is the same number, the validation is false
+											valid = false;
+										}
+									}
+									else{//if the highest is a club, there is only 1 scenario that the combination is valid. 
+										if (pendingOne[1] - pendingOne[0] == 1){//If the lower card is the red card, the combination is valid. 
+											valid = true;
+										}
+										else{
+											valid = false;
+										}
+									}
+								}
+								else{//If the highest card in the combination is a red card, eg Diamond Heart.
+									var upper = pendingOne[1] + 1;
+									var lower = pendingOne[1] - 1;
+									if (upper%4 === 0){//check if the highest card is Heart, as check if the higher card of the highest card in the combination array is a Spade card. 
+										if (pendingOne[1] - pendingOne[0] == 1){//if the highest is Heart, there are 2 scenarios where the combination is valid. 
+											valid = true;//if yes, the combination is valid. 
+										}
+										else if (pendingOne[1] - pendingOne[0] == 2){
+											valid = true;
+										}
+										else{
+											valid = false;//if not, the combination is invalid. 
+										}
+									}
+									else if (lower%4 === 0){//check if the highest card in the combination is Diamond. 
+										valid = false;//if yes, it would not form a valid 2-cards combination at all. 
+									}
+								}
+							}
+							else{//if no, begin the check if the 3 cards part valiadation
+								if (pendingOne[2]%2 === 0){//If the highest card is the black card, eg Club Spade. 
+									if (pendingOne[2]%4 === 0){//if the highest is a Spade. 
+										if (pendingOne[2] - pendingOne[1] == 1){//if the lower one is a Heart with the same number. 
+											if (pendingOne[1] - pendingOne[0] == 1){//if a lowest one is a Club with the same number.
+												valid = true;
+											}
+											else if (pendingOne[1] - pendingOne[0] == 2){//or if it is a Diamond with the same number.
+												valid = true;
+											}
+											else{
+												valid = false;
+											}
+										}
+										else if (pendingOne[2] - pendingOne[1] == 2){//if the lower one is a Club with the same number. 
+											if (pendingOne[1] - pendingOne[0] == 1){//if the lowest one is a Diamond with the same number. 
+												valid = true;
+											}
+											else{
+												valid = false;
+											}
+										}
+										else{
+											valid = false;
+										}
+									}
+									else{
+										valid = false;//if the highest card is a Club, it will not form a valid 3-cards combination. 
+									}
+								}
+								else{//If the highest card is a red card. 
+									var upper = pendingOne[2] + 1;
+									if (upper%4 === 0){//check if the highest card is Heart. 
+										if (pendingOne[2] - pendingOne[1] == 1){//if the lower card is a Club. 
+											if (pendingOne[1] - pendingOne[0] == 1){//if the lowest card is a Diamond. 
+												valid = true;
+											}
+											else{
+												valid = false;
+											}
+										}
+										else{
+											valid = false;
+										}
+									}
+									else{//if the highest card is a Diamond
+										valid = false;//it would not form a valid 3-cards combination at all. 
+									}
+								}
+							}
+						}
+						else if (pendingOne[4] - pendingOne[3] == 3){//begin check 3 cards
+							if (pendingOne[2]%2 === 0){//If the highest card is the black card, eg Club Spade. 
+								if (pendingOne[2]%4 === 0){//if the highest is a Spade. 
+									if (pendingOne[2] - pendingOne[1] == 1){//if the lower one is a Heart with the same number. 
+										if (pendingOne[1] - pendingOne[0] == 1){//if a lowest one is a Club with the same number.
+											valid = true;
+										}
+										else if (pendingOne[1] - pendingOne[0] == 2){//or if it is a Diamond with the same number.
+											valid = true;
+										}
+										else{
+											valid = false;
+										}
+									}
+									else if (pendingOne[2] - pendingOne[1] == 2){//if the lower one is a Club with the same number. 
+										if (pendingOne[1] - pendingOne[0] == 1){//if the lowest one is a Diamond with the same number. 
+											valid = true;
+										}
+										else{
+											valid = false;
+										}
+									}
+									else{
+										valid = false;
+									}
+								}
+								else{
+									valid = false;//if the highest card is a Club, it will not form a valid 3-cards combination. 
+								}
+							}
+							else{//If the highest card is a red card. 
+								var upper = pendingOne[2] + 1;
+								if (upper%4 === 0){//check if the highest card is Heart. 
+									if (pendingOne[2] - pendingOne[1] == 1){//if the lower card is a Club. 
+										if (pendingOne[1] - pendingOne[0] == 1){//if the lowest card is a Diamond. 
+											valid = true;
+										}
+										else{
+											valid = false;
+										}
+									}
+									else{
+										valid = false;
+									}
+								}
+								else{//if the highest card is a Diamond
+									valid = false;//it would not form a valid 3-cards combination at all. 
+								}
+							}
+						}
+						else{//invalid
+							valid = false;
+						}
+					}
+					else{//if the highest card is a club, begin check 3 cards
+						if (pendingOne[2]%2 === 0){//If the highest card is the black card, eg Club Spade. 
+							if (pendingOne[2]%4 === 0){//if the highest is a Spade. 
+								if (pendingOne[2] - pendingOne[1] == 1){//if the lower one is a Heart with the same number. 
+									if (pendingOne[1] - pendingOne[0] == 1){//if a lowest one is a Club with the same number.
+										valid = true;
+									}
+									else if (pendingOne[1] - pendingOne[0] == 2){//or if it is a Diamond with the same number.
+										valid = true;
+									}
+									else{
+										valid = false;
+									}
+								}
+								else if (pendingOne[2] - pendingOne[1] == 2){//if the lower one is a Club with the same number. 
+									if (pendingOne[1] - pendingOne[0] == 1){//if the lowest one is a Diamond with the same number. 
+										valid = true;
+									}
+									else{
+										valid = false;
+									}
+								}
+								else{
+									valid = false;
+								}
+							}
+							else{
+								valid = false;//if the highest card is a Club, it will not form a valid 3-cards combination. 
+							}
+						}
+						else{//If the highest card is a red card. 
+							var upper = pendingOne[2] + 1;
+							if (upper%4 === 0){//check if the highest card is Heart. 
+								if (pendingOne[2] - pendingOne[1] == 1){//if the lower card is a Club. 
+									if (pendingOne[1] - pendingOne[0] == 1){//if the lowest card is a Diamond. 
+										valid = true;
+									}
+									else{
+										valid = false;
+									}
+								}
+								else{
+									valid = false;
+								}
+							}
+							else{//if the highest card is a Diamond
+								valid = false;//it would not form a valid 3-cards combination. 
+							}
+						}
+					}
+				}
+				else{//if the highest card is a red card
+					var upper = pendingOne[4] + 1;
+					if (upper%4 === 0){//check if the card is Heart	
+						if (pendingOne[4] - pendingOne[3] == 1){
+							if (pendingOne[3] - pendingOne[2] == 1){//begin check 2 cards
+								if (pendingOne[1]%2 === 0){//If the highest card is the black card, eg Club Spade. 
+									if (pendingOne[1]%4 === 0){//If the highest is a Spade, there are 3 scenarios that the combination is valid. 
+										if (pendingOne[1] - pendingOne[0] == 1){//If the lower card is the red card, the combination is valid. 
+											valid = true;
+										}
+										else if (pendingOne[1] - pendingOne[0] == 2){
+											valid = true;
+										}
+										else if (pendingOne[1] - pendingOne[0] == 3){
+											valid = true;
+										}
+										else{ 
+											valid = false;
+										}
+									}
+									else{//if the highest is a club, there is only 1 scenario that the combination is valid. 
+										if (pendingOne[1] - pendingOne[0] == 1){//If the lower card is the red card, the combination is valid. 
+											valid = true;
+										}
+										else{
+											valid = false;
+										}
+									}
+								}
+								else{//If the highest card in the combination is a red card, eg Diamond Heart.
+									var upper = pendingOne[1] + 1;
+									var lower = pendingOne[1] - 1;
+									if (upper%4 === 0){//check if the highest card is Heart, as check if the higher card of the highest card in the combination array is a Spade card. 
+										if (pendingOne[1] - pendingOne[0] == 1){//if the highest is Heart, there are 2 scenarios where the combination is valid. 
+											valid = true;//if yes, the combination is valid. 
+										}
+										else if (pendingOne[1] - pendingOne[0] == 2){
+											valid = true;
+										}
+										else{
+											valid = false;//if not, the combination is invalid. 
+										}
+									}
+									else if (lower%4 === 0){//check if the highest card in the combination is Diamond. 
+										valid = false;//if yes, it would not form a valid 2-cards combination at all. 
+									}
+								}
+							}
+							else{//begin check 3 cards
+								if (pendingOne[2]%2 === 0){//If the highest card is the black card, eg Club Spade. 
+									if (pendingOne[2]%4 === 0){//if the highest is a Spade. 
+										if (pendingOne[2] - pendingOne[1] == 1){//if the lower one is a Heart with the same number. 
+											if (pendingOne[1] - pendingOne[0] == 1){//if a lowest one is a Club with the same number.
+												valid = true;
+											}
+											else if (pendingOne[1] - pendingOne[0] == 2){//or if it is a Diamond with the same number.
+												valid = true;
+											}
+											else{
+												valid = false;
+											}
+										}
+										else if (pendingOne[2] - pendingOne[1] == 2){//if the lower one is a Club with the same number. 
+											if (pendingOne[1] - pendingOne[0] == 1){//if the lowest one is a Diamond with the same number. 
+												valid = true;
+											}
+											else{
+												valid = false;
+											}
+										}
+										else{
+											valid = false;
+										}
+									}
+									else{
+										valid = false;//if the highest card is a Club, it will not form a valid 3-cards combination. 
+									}
+								}
+								else{//If the highest card is a red card. 
+									var upper = pendingOne[2] + 1;
+									if (upper%4 === 0){//check if the highest card is Heart. 
+										if (pendingOne[2] - pendingOne[1] == 1){//if the lower card is a Club. 
+											if (pendingOne[1] - pendingOne[0] == 1){//if the lowest card is a Diamond. 
+												valid = true;
+											}
+											else{
+												valid = false;
+											}
+										}
+										else{
+											valid = false;
+										}
+									}
+									else{//if the highest card is a Diamond
+										valid = false;//it would not form a valid 3-cards combination. 
+									}
+								}
+							}
+						}
+						else{//begin check 3 cards
+							if (pendingOne[4] - pendingOne[3] == 2){
+								if (pendingOne[2]%2 === 0){//If the highest card is the black card, eg Club Spade. 
+									if (pendingOne[2]%4 === 0){//if the highest is a Spade. 
+										if (pendingOne[2] - pendingOne[1] == 1){//if the lower one is a Heart with the same number. 
+											if (pendingOne[1] - pendingOne[0] == 1){//if a lowest one is a Club with the same number.
+												valid = true;
+											}
+											else if (pendingOne[1] - pendingOne[0] == 2){//or if it is a Diamond with the same number.
+												valid = true;
+											}
+											else{
+												valid = false;
+											}
+										}
+										else if (pendingOne[2] - pendingOne[1] == 2){//if the lower one is a Club with the same number. 
+											if (pendingOne[1] - pendingOne[0] == 1){//if the lowest one is a Diamond with the same number. 
+												valid = true;
+											}
+											else{
+												valid = false;
+											}
+										}
+										else{
+											valid = false;
+										}
+									}
+									else{
+										valid = false;//if the highest card is a Club, it will not form a valid 3-cards combination. 
+									}
+								}
+								else{//If the highest card is a red card. 
+									var upper = pendingOne[2] + 1;
+									if (upper%4 === 0){//check if the highest card is Heart. 
+										if (pendingOne[2] - pendingOne[1] == 1){//if the lower card is a Club. 
+											if (pendingOne[1] - pendingOne[0] == 1){//if the lowest card is a Diamond. 
+												valid = true;
+											}
+											else{
+												valid = false;
+											}
+										}
+										else{
+											valid = false;
+										}
+									}
+									else{//if the highest card is a Diamond
+										valid = false;//it would not form a valid 3-cards combination. 
+									}
+								}
+							}
+							else{
+								valid = false;
+							}
+						}
+					}
+					else{//invalid
+						valid = false;
+					}
+				}//next type validation should start here
+			}
+			
+			function checkThreeTwo(){//checks for a rare 5 cards combination, where there are 4 cards of same number with different suits, combining with a single card which can be anything.
+				if (pendingOne[4]%4 === 0){//if the highest is a Spade. 
+					if (pendingOne[4] - pendingOne[3] == 1){
+						if (pendingOne[3] - pendingOne[2] == 1){
+							if (pendingOne[2] - pendingOne[1] == 1){//One of the rarest combination scenario in this game, with 4 types of Diamond, Club, Heart, Spade comes toghther with same number. 
+								valid = true;
+							}
+							else{
+								valid = false;
+							}
+						}
+						else{
+							valid = false;
+						}
+					}
+					else{
+						if (pendingOne[3]%2 === 0){//If the highest card is the black card, eg Club Spade. 
+							if (pendingOne[3]%4 === 0){//if the highest is a Spade. 
+								if (pendingOne[3] - pendingOne[2] == 1){
+									if (pendingOne[2] - pendingOne[1] == 1){
+										if (pendingOne[1] - pendingOne[0] == 1){//One of the rarest combination scenario in this game, with 4 types of Diamond, Club, Heart, Spade comes toghther with same number. 
+											valid = true;
+										}
+										else{
+											valid = false;
+										}
+									}
+									else{
+										valid = false;
+									}
+								}
+								else{
+									valid = false;
+								}
+							}
+							else{
+								valid = false;
+							}
+						}
+						else{
+							valid = false;
+						}
+						//valid = false;
+					}
+				}
+				else{
+					if (pendingOne[3]%2 === 0){//If the highest card is the black card, eg Club Spade. 
+						if (pendingOne[3]%4 === 0){//if the highest is a Spade. 
+							if (pendingOne[3] - pendingOne[2] == 1){
+								if (pendingOne[2] - pendingOne[1] == 1){
+									if (pendingOne[1] - pendingOne[0] == 1){//One of the rarest combination scenario in this game, with 4 types of Diamond, Club, Heart, Spade comes toghther with same number. 
+										valid = true;
+									}
+									else{
+										valid = false;
+									}
+								}
+								else{
+									valid = false;
+								}
+							}
+							else{
+								valid = false;
+							}
+						}
+						else{
+							valid = false;
+						}
+					}
+					else{
+						valid = false;
+					}
+				}
+			}
+			
+			function checkThreeThree(){//checks for a rare 5 cards combination, where there are 5 cards with connected ascending numbers with same suit.
+				if (pendingOne[4] > 48){//If there is a 2 in the combination
+					if (pendingOne[0] <= 4){//If there is a 3 in the combination as well. Combinations like (A, 2, 3, 4, 5) is possible. 
+						if (pendingOne[4] - pendingOne[3] == 36){//2, 3, 4, 5, 6
+							if (pendingOne[3] - pendingOne[2] == 4){
+								if (pendingOne[2] - pendingOne[1] == 4){
+									if (pendingOne[1] - pendingOne[0] == 4){
+										valid = true;
+									}
+									else{
+										valid = false;
+									}
+								}
+								else{
+									valid = false;
+								}
+							}
+							else{
+								valid = false;
+							}
+						}
+						else if (pendingOne[4] - pendingOne[2] == 40){//A, 2, 3, 4, 5
+							if (pendingOne[4] - pendingOne[3] == 4){
+								if (pendingOne[2] - pendingOne[1] == 4){
+									if (pendingOne[1] - pendingOne[0] == 4){
+										valid = true;
+									}
+									else{
+										valid = false;
+									}
+								}
+								else{
+									valid = false;
+								}
+							}
+							else{
+								valid = false;
+							}
+						}
+						else{
+							valid = false;
+						}
+					}
+					else{//if there is a 2 but no 3, it goes normal
+						if (pendingOne[4] - pendingOne[3] == 4){
+							if (pendingOne[3] - pendingOne[2] == 4){
+								if (pendingOne[2] - pendingOne[1] == 4){
+									if (pendingOne[1] - pendingOne[0] == 4){
+										valid = true;
+									}
+									else{
+										valid = false;
+									}
+								}
+								else{
+									valid = false;
+								}
+							}
+							else{
+								valid = false;
+							}
+						}
+						else{
+							valid = false;
+						}
+					}
+				}
+				else{//if there is no 2 in the combination, it goes normal
+					if (pendingOne[4] - pendingOne[3] == 4){
+						if (pendingOne[3] - pendingOne[2] == 4){
+							if (pendingOne[2] - pendingOne[1] == 4){
+								if (pendingOne[1] - pendingOne[0] == 4){
+									valid = true;
+								}
+								else{
+									valid = false;
+								}
+							}
+							else{
+								valid = false;
+							}
+						}
+						else{
+							valid = false;
+						}
+					}
+					else{
+						valid = false;
+					}
+				}
+			}
+					
+			function checkThreeFour(){//Checks for a common 5 cards combination, where there are 5 cards with connected ascending numbers, but with different suits.
+				checkThreeFourOne();
+				if (ValidZero == true){
+					if (pendingOne[4] > 48){//If there is a 2 in the combination
+						if (pendingOne[0] <= 4){//If there is a 3 in the combination as well. 
+							if (pendingOne[4] - pendingOne[3] >= 30){//2, 3, 4, 5, 6
+								if (pendingOne[3] - pendingOne[2] <= 8){
+									if (pendingOne[3] - pendingOne[2] >= 1){
+										if (pendingOne[2] - pendingOne[1] <= 8){
+											if (pendingOne[2] - pendingOne[1] >= 1){
+												if (pendingOne[1] - pendingOne[0] <= 8){
+													if (pendingOne[1] - pendingOne[0] >= 1){
+														valid = true;
+													}
+													else{
+														valid = false;
+													}
+												}
+												else{
+													valid = false;
+												}
+											}
+											else{
+												valid = false;
+											}
+										}
+										else{
+											valid = false;
+										}
+									}
+									else{
+										valid = false;
+									}
+								}
+								else{
+									valid = false;
+								}
+							}
+							else if (pendingOne[4] - pendingOne[2] >= 36){//A, 2, 3, 4, 5
+								if (pendingOne[4] - pendingOne[3] <= 8){
+									if (pendingOne[4] - pendingOne[3] >= 1){
+										if (pendingOne[2] - pendingOne[1] <= 8){
+											if (pendingOne[2] - pendingOne[1] >= 1){
+												if (pendingOne[1] - pendingOne[0] <= 8){
+													if (pendingOne[1] - pendingOne[0] >= 1){
+														valid = true;
+													}
+													else{
+														valid = false;
+													}
+												}
+												else{
+													valid = false;
+												}
+											}
+											else{
+												valid = false;
+											}
+										}
+										else{
+											valid = false;
+										}
+									}
+									else{
+										valid = false;
+									}
+								}
+								else{
+									valid = false;
+								}
+							}
+							else{
+								valid = false;
+							}
+						}
+						else{//if there is a 2 but no 3, all goes normal
+							if (pendingOne[4] - pendingOne[3] <= 8){
+								if (pendingOne[4] - pendingOne[3] >= 1){
+									if (pendingOne[3] - pendingOne[2] <= 8){
+										if (pendingOne[3] - pendingOne[2] >= 1){
+											if (pendingOne[2] - pendingOne[1] <= 8){
+												if (pendingOne[2] - pendingOne[1] >= 1){
+													if (pendingOne[1] - pendingOne[0] <= 8){
+														if (pendingOne[1] - pendingOne[0] >= 1){
+															valid = true;
+														}
+														else{
+															valid = false;
+														}
+													}
+													else{
+														valid = false;
+													}
+												}
+												else{
+													valid = false;
+												}
+											}
+											else{
+												valid = false;
+											}
+										}
+										else{
+											valid = false;
+										}
+									}
+									else{
+										valid = false;
+									}
+								}
+								else{
+									valid = false;
+								}
+							}
+							else{
+								valid = false;
+							}
+						}
+					}
+					else{//if there is no 2, all goes normal
+						if (pendingOne[4] - pendingOne[3] <= 8){
+							if (pendingOne[4] - pendingOne[3] >= 1){
+								if (pendingOne[3] - pendingOne[2] <= 8){
+									if (pendingOne[3] - pendingOne[2] >= 1){
+										if (pendingOne[2] - pendingOne[1] <= 8){
+											if (pendingOne[2] - pendingOne[1] >= 1){
+												if (pendingOne[1] - pendingOne[0] <= 8){
+													if (pendingOne[1] - pendingOne[0] >= 1){
+														valid = true;
+													}
+													else{
+														valid = false;
+													}
+												}
+												else{
+													valid = false;
+												}
+											}
+											else{
+												valid = false;
+											}
+										}
+										else{
+											valid = false;
+										}
+									}
+									else{
+										valid = false;
+									}
+								}
+								else{
+									valid = false;
+								}
+							}
+							else{
+								valid = false;
+							}
+						}
+						else{
+							valid = false;
+						}
+					}
+				}
+				else{
+					valid = false;
+				}
+			}
+			
+			function checkThreeFive(){//checks for a common 5 cards combination, where there are 5 cards with all same suit. Connected ascending numbers are not required.
+				if (pendingOne[4]%2 === 0){//check if the combination is all black
+					if (pendingOne[4]%4 === 0){//check if the combination is all Spade
+						if (pendingOne[3]%4 === 0){
+							if (pendingOne[2]%4 === 0){
+								if (pendingOne[1]%4 === 0){
+									if (pendingOne[0]%4 === 0){
+										valid = true;
+									}
+									else{
+										valid = false;
+									}
+								}
+								else{
+									valid = false;
+								}
+							}
+							else{
+								valid = false;
+							}
+						}
+						else{
+							valid = false;
+						}
+					}
+					else{//if no, this will be all Club
+						if (pendingOne[3]%2 === 0){
+							if (pendingOne[2]%2 === 0){
+								if (pendingOne[1]%2 === 0){
+									if (pendingOne[0]%2 === 0){
+										valid = true;
+									}
+									else{
+										valid = false;
+									}
+								}
+								else{
+									valid = false;
+								}
+							}
+							else{
+								valid = false;
+							}
+						}
+						else{
+							valid = false;
+						}
+					}
+				}
+				else{
+					var upper = pendingOne[4] + 1;
+					if (upper%4 === 0){//check if the card is Heart	
+						var upperA = pendingOne[3] + 1;
+						var upperB = pendingOne[2] + 1;
+						var upperC = pendingOne[1] + 1;
+						var upperD = pendingOne[0] + 1;
+						if (upperA%4 === 0){
+							if (upperB%4 === 0){
+								if (upperC%4 === 0){
+									if (upperD%4 === 0){
+										valid = true;
+									}
+									else{
+										valid = false;
+									}
+								}
+								else{
+									valid = false;
+								}
+							}
+							else{
+								valid = false;
+							}
+						}
+						else{
+							valid = false;
+						}
+					}
+					else{//if all the cards are Diamond
+						var upperA = pendingOne[3] + 1;
+						var upperB = pendingOne[2] + 1;
+						var upperC = pendingOne[1] + 1;
+						var upperD = pendingOne[0] + 1;
+						if (upperA%2 === 0){
+							if (upperB%2 === 0){
+								if (upperC%2 === 0){
+									if (upperD%2 === 0){
+										valid = true;
+									}
+									else{
+										valid = false;
+									}
+								}
+								else{
+									valid = false;
+								}
+							}
+							else{
+								valid = false;
+							}
+						}
+						else{
+							valid = false;
+						}
+					}
+				}
+			}
+			
+			function checkThreeSeven(){//A extremely rare circumstance, where the numbers are 1 to 13, no matter the suits are same or not. 
+				if (pendingOne[12] > 48){//if you get this combination, it can beat everything and win the game strait away :)
+					if (pendingOne[11] > 44){
+						if (pendingOne[11] < 48){
+							if (pendingOne[10] > 40){
+								if (pendingOne[10] < 44){
+									if (pendingOne[9] > 36){
+										if (pendingOne[9] < 40){
+											if (pendingOne[8] > 32){
+												if (pendingOne[8] < 36){
+													if (pendingOne[7] > 28){
+														if (pendingOne[7] < 32){
+															if (pendingOne[6] > 24){
+																if (pendingOne[6] < 28){
+																	if (pendingOne[5] > 20){
+																		if (pendingOne[5] < 24){
+																			if (pendingOne[4] > 16){
+																				if (pendingOne[4] < 20){
+																					if (pendingOne[3] > 12){
+																						if (pendingOne[3] < 16){
+																							if (pendingOne[2] > 8){
+																								if (pendingOne[2] < 8){
+																									if (pendingOne[1] > 4){
+																										if (pendingOne[1] < 8){
+																											if (pendingOne[0] > 0){
+																												if (pendingOne[0] < 4){
+																													valid = true;
+																												}
+																												else{
+																													valid = false;
+																												}
+																											}
+																											else{
+																												valid = false;
+																											}
+																										}
+																										else{
+																											valid = false;
+																										}
+																									}
+																									else{
+																										valid = false;
+																									}
+																								}
+																								else{
+																									valid = false;
+																								}
+																							}
+																							else{
+																								valid = false;
+																							}
+																						}
+																						else{
+																							valid = false;
+																						}
+																					}
+																					else{
+																						valid = false;
+																					}
+																				}
+																				else{
+																					valid = false;
+																				}
+																			}
+																			else{
+																				valid = false;
+																			}
+																		}
+																		else{
+																			valid = false;
+																		}
+																	}
+																	else{
+																		valid = false;
+																	}
+																}
+																else{
+																	valid = false;
+																}
+															}
+															else{
+																valid = false;
+															}
+														}
+														else{
+															valid = false;
+														}
+													}
+													else{
+														valid = false;
+													}
+												}
+												else{
+													valid = false;
+												}
+											}
+											else{
+												valid = false;
+											}
+										}
+										else{
+											valid = false;
+										}
+									}
+									else{
+										valid = false;
+									}
+								}
+								else{
+									valid = false;
+								}
+							}
+							else{
+								valid = false;
+							}
+						}
+						else{
+							valid = false;
+						}
+					}
+					else{
+						valid = false;
+					}
+				}
+				else{
+					valid = false;
+				}
+			}
+			
+			function checkThreeSix(){//The most rare circumstance, where the numbers are 1 to 13 with same suits. 
+				if (pendingOne[12] - pendingOne[11] == 4){
+					if (pendingOne[11] - pendingOne[10] == 4){
+						if (pendingOne[10] - pendingOne[9] == 4){
+							if (pendingOne[9] - pendingOne[8] == 4){
+								if (pendingOne[8] - pendingOne[7] == 4){
+									if (pendingOne[7] - pendingOne[6] == 4){
+										if (pendingOne[6] - pendingOne[5] == 4){
+											if (pendingOne[5] - pendingOne[4] == 4){
+												if (pendingOne[4] - pendingOne[3] == 4){
+													if (pendingOne[3] - pendingOne[2] == 4){
+														if (pendingOne[2] - pendingOne[1] == 4){
+															if (pendingOne[1] - pendingOne[0] == 4){
+																valid = true;
+															}
+															else{
+																valid = false;
+															}
+														}
+														else{
+															valid = false;
+														}
+													}
+													else{
+														valid = false;
+													}
+												}
+												else{
+													valid = false;
+												}
+											}
+											else{
+												valid = false;
+											}
+										}
+										else{
+											valid = false;
+										}
+									}
+									else{
+										valid = false;
+									}
+								}
+								else{
+									valid = false;
+								}
+							}
+							else{
+								valid = false;
+							}
+						}
+						else{
+							valid = false;
+						}
+					}
+					else{
+						valid = false;
+					}
+				}
+				else{
+					valid = false;
+				}
+			}
+			
+			function checkThreeFourOne(){
+				logCardsZero();
+				CL = pendingZero.length;
+				for (var i = 5; i >= 0; i--){
+					if (pendingZero[i]%2 === 0){
+						if (pendingZero[i]%4 === 0){
+							pendingZero[i] = pendingZero[i]
+						}
+						else{
+							pendingZero[i] += 2;
+						}
+					}
+					else{
+						upper = pendingZero[i];
+						upper += 1;
+						if (upper%4 === 0){
+							pendingZero[i] += 1;
+						}
+						else{
+							pendingZero[i] += 3;
+						}
+					}
+				}
+				if (pendingZero[4] == 52){
+					if (pendingZero[0] == 4){
+						if (pendingZero[4] - pendingZero[3] == 36){
+							if (pendingZero[3] - pendingZero[2] == 4){
+								if (pendingZero[2] - pendingZero[1] == 4){
+									if (pendingZero[1] - pendingZero[0] == 4){
+										ValidZero = true;
+									}
+									else{
+										ValidZero = false;
+									}
+								}
+								else{
+									ValidZero = false;
+								}
+							}
+							else{
+								ValidZero = false;
+							}
+						}
+						else if (pendingZero[4] - pendingZero[2] == 40){
+							if (pendingZero[4] - pendingZero[3] == 4){
+								if (pendingZero[2] - pendingZero[1] == 4){
+									if (pendingZero[1] - pendingZero[0] == 4){
+										ValidZero = true;
+									}
+									else{
+										ValidZero = false;
+									}
+								}
+								else{
+									ValidZero = false;
+								}
+							}
+							else{
+								ValidZero = false;
+							}
+						}
+						else{
+							ValidZero = false;
+						}
+					}
+					else{
+						if (pendingZero[4] - pendingZero[3] == 4){
+							if (pendingZero[3] - pendingZero[2] == 4){
+								if (pendingZero[2] - pendingZero[1] == 4){
+									if (pendingZero[1] - pendingZero[0] == 4){
+										ValidZero = true;
+									}
+									else{
+										ValidZero = false;
+									}
+								}
+								else{
+									ValidZero = false;
+								}
+							}
+							else{
+								ValidZero = false;
+							}
+						}
+						else{
+							ValidZero = false;
+						}
+					}
+				}
+				else{
+					if (pendingZero[4] - pendingZero[3] == 4){
+						if (pendingZero[3] - pendingZero[2] == 4){
+							if (pendingZero[2] - pendingZero[1] == 4){
+								if (pendingZero[1] - pendingZero[0] == 4){
+									ValidZero = true;
+								}
+								else{
+									ValidZero = false;
+								}
+							}
+							else{
+								ValidZero = false;
+							}
+						}
+						else{
+							ValidZero = false;
+						}
+					}
+					else{
+						ValidZero = false;
+					}
+				}
+				
+			}
+			
+			function checkLarge(){
+				if (LargeCount == 3){
+					Large = true;
+					LargeCount = 1;
+					if (language == 1){
+						//IDPlayersRound = "SUPERIORITY";
+						//document.getElementById("PlayersRound").innerHTML = IDPlayersRound;
+						ctx.drawImage(Superiority, 565, 390, 384, 80);
+					}
+					else if (language == 2){
+						//IDPlayersRound = "你大晒";
+						//document.getElementById("PlayersRound").innerHTML = IDPlayersRound;
+						ctx.drawImage(SuperiorityCN, 565, 390, 384, 80);
+					}
+					else if (language == 3){
+						//IDPlayersRound = "優位です";
+						//document.getElementById("PlayersRound").innerHTML = IDPlayersRound;
+						ctx.drawImage(SuperiorityJP, 565, 390, 384, 80);
+					}
+				}
+				else{
+					LargeCount += 1;
+					IDPlayersRound = "";
+					document.getElementById("PlayersRound").innerHTML = "";
+					ctx.clearRect(565, 390, 384, 80);
+				}
+			}
+			
+			function checkWIN(){
+				var COPL = CardOne.length;
+				var CTPL = CardTwo.length;
+				var CHPL = CardThree.length;
+				var CFPL = CardFour.length;
+				if (COPL == 0){
+					gameplay = false;
+					win = true;
+					ctx.clearRect(0, 0, c.width, c.height);
+					document.getElementById("second").innerHTML = "";
+					document.getElementById("buttonPass").innerHTML = "";
+					document.getElementById("cardLog").innerHTML = "";
+					if (language == 1){
+						document.getElementById("PlayersRound").innerHTML = "You Win";
+						document.getElementById("PlayersRound").style.color = "rgba(0, 0, 0, 0)";
+						document.getElementById("buttonPlay").style.color = "rgba(0, 0, 0, 0)";
+						//document.getElementById("buttonPlay").innerHTML = "Play Again?";
+						drawFinal();
+					}
+					else if (language == 2){
+						document.getElementById("PlayersRound").innerHTML = "你赢啦";
+						document.getElementById("PlayersRound").style.color = "rgba(0, 0, 0, 0)";
+						document.getElementById("buttonPlay").style.color = "rgba(0, 0, 0, 0)";
+						//document.getElementById("buttonPlay").innerHTML = "再来一把?";
+						drawFinal();
+					}
+					else if (language == 3){
+						document.getElementById("PlayersRound").innerHTML = "勝ちました";
+						document.getElementById("PlayersRound").style.color = "rgba(0, 0, 0, 0)";
+						document.getElementById("buttonPlay").style.color = "rgba(0, 0, 0, 0)";
+						//document.getElementById("buttonPlay").innerHTML = "もう一回?";
+						drawFinal();
+					}
+				}
+				else if (CTPL == 0){
+					gameplay = false;
+					win = false;
+					ctx.clearRect(0, 0, c.width, c.height);
+					document.getElementById("second").innerHTML = "";
+					document.getElementById("buttonPass").innerHTML = "";
+					document.getElementById("cardLog").innerHTML = "";
+					if (language == 1){
+						document.getElementById("PlayersRound").innerHTML = "You Lose";
+						document.getElementById("PlayersRound").style.color = "rgba(0, 0, 0, 0)";
+						document.getElementById("buttonPlay").style.color = "rgba(0, 0, 0, 0)";
+						//document.getElementById("buttonPlay").innerHTML = "Play Again?";
+						drawFinal();
+					}
+					else if (language == 2){
+						document.getElementById("PlayersRound").innerHTML = "你输啦";
+						document.getElementById("PlayersRound").style.color = "rgba(0, 0, 0, 0)";
+						document.getElementById("buttonPlay").style.color = "rgba(0, 0, 0, 0)";
+						//document.getElementById("buttonPlay").innerHTML = "再来一把?";
+						drawFinal();
+					}
+					else if (language == 3){
+						document.getElementById("PlayersRound").innerHTML = "負けた";
+						document.getElementById("PlayersRound").style.color = "rgba(0, 0, 0, 0)";
+						document.getElementById("buttonPlay").style.color = "rgba(0, 0, 0, 0)";
+						//document.getElementById("buttonPlay").innerHTML = "もう一回?";
+						drawFinal();
+					}
+				}
+				else if (CHPL == 0){
+					gameplay = false;
+					win = false;
+					ctx.clearRect(0, 0, c.width, c.height);
+					document.getElementById("second").innerHTML = "";
+					document.getElementById("buttonPass").innerHTML = "";
+					document.getElementById("cardLog").innerHTML = "";
+					if (language == 1){
+						document.getElementById("PlayersRound").innerHTML = "You Lose";
+						document.getElementById("PlayersRound").style.color = "rgba(0, 0, 0, 0)";
+						document.getElementById("buttonPlay").style.color = "rgba(0, 0, 0, 0)";
+						//document.getElementById("buttonPlay").innerHTML = "Play Again?";
+						drawFinal();
+					}
+					else if (language == 2){
+						document.getElementById("PlayersRound").innerHTML = "你输啦";
+						document.getElementById("PlayersRound").style.color = "rgba(0, 0, 0, 0)";
+						document.getElementById("buttonPlay").style.color = "rgba(0, 0, 0, 0)";
+						//document.getElementById("buttonPlay").innerHTML = "再来一把?";
+						drawFinal();
+					}
+					else if (language == 3){
+						document.getElementById("PlayersRound").innerHTML = "負けた";
+						document.getElementById("PlayersRound").style.color = "rgba(0, 0, 0, 0)";
+						document.getElementById("buttonPlay").style.color = "rgba(0, 0, 0, 0)";
+						//document.getElementById("buttonPlay").innerHTML = "もう一回?";
+						drawFinal();
+					}
+				}
+				else if (CFPL == 0){
+					gameplay = false;
+					win = false;
+					ctx.clearRect(0, 0, c.width, c.height);
+					document.getElementById("second").innerHTML = "";
+					document.getElementById("buttonPass").innerHTML = "";
+					document.getElementById("cardLog").innerHTML = "";
+					if (language == 1){
+						document.getElementById("PlayersRound").innerHTML = "You Lose";
+						document.getElementById("PlayersRound").style.color = "rgba(0, 0, 0, 0)";
+						document.getElementById("buttonPlay").style.color = "rgba(0, 0, 0, 0)";
+						//document.getElementById("buttonPlay").innerHTML = "Play Again?";
+						drawFinal();
+					}
+					else if (language == 2){
+						document.getElementById("PlayersRound").innerHTML = "你输啦";
+						document.getElementById("PlayersRound").style.color = "rgba(0, 0, 0, 0)";
+						document.getElementById("buttonPlay").style.color = "rgba(0, 0, 0, 0)";
+						//document.getElementById("buttonPlay").innerHTML = "再来一把?";
+						drawFinal();
+					}
+					else if (language == 3){
+						document.getElementById("PlayersRound").innerHTML = "負けた";
+						document.getElementById("PlayersRound").style.color = "rgba(0, 0, 0, 0)";
+						document.getElementById("buttonPlay").style.color = "rgba(0, 0, 0, 0)";
+						//document.getElementById("buttonPlay").innerHTML = "もう一回?";
+						drawFinal();
+					}
+				}
+			}
+					
+			function RoundCheck(){
+				if (human == true){
+					ctx.fillStyle = "#FF0000";
+					ctx.fillRect(750, 550, 15, 15);//Human
+				}
+				else{
+					if (playerTurn%2 === 0){
+						if (playerTurn%4 === 0){
+							ctx.fillStyle = "#FF0000";
+							ctx.fillRect(1350, 300, 15, 15);//AITHREE
+						}
+						else{
+							ctx.fillStyle = "#FF0000";
+							ctx.fillRect(150, 300, 15, 15);//AIONE
+						}
+					}
+					else{
+						ctx.fillStyle = "#FF0000";
+						ctx.fillRect(750, 100, 15, 15);//AITWO
+					}
+				}
+			}
+			
+			function drawFinal(){
+				if (gameplay == false){
+					if (win == true){
+						if (language == 1){
+							ctx.drawImage(YouWin, 560, 380, 384, 80);
+							ctx.drawImage(AnotherGame, 560, 475, 384, 80);
+						}
+						else if (language == 2){
+							ctx.drawImage(YouWinCN, 560, 380, 384, 80);
+							ctx.drawImage(AnotherGameCN, 560, 475, 384, 80);
+						}
+						else if (language == 3){
+							ctx.drawImage(YouWinJP, 560, 380, 384, 80);
+							ctx.drawImage(AnotherGameJP, 560, 475, 384, 80);
+						}
+					}
+					else{
+						if (language == 1){
+							ctx.drawImage(YouLose, 560, 380, 384, 80);
+							ctx.drawImage(AnotherGame, 560, 475, 384, 80);
+						}
+						else if (language == 2){
+							ctx.drawImage(YouLoseCN, 560, 380, 384, 80);
+							ctx.drawImage(AnotherGameCN, 560, 475, 384, 80);
+						}
+						else if (language == 3){
+							ctx.drawImage(YouLoseJP, 560, 380, 384, 80);
+							ctx.drawImage(AnotherGameJP, 560, 475, 384, 80);
+						}
+					}
+				}
+				else{
+					if (language == 1){
+						ctx.drawImage(YouCantPlay, 660, 475, 186, 75);
+						ctx.drawImage(PassI, 960, 475, 186, 75);
+					}
+					else if (language == 2){
+						ctx.drawImage(YouCantPlayCN, 660, 475, 186, 75);
+						ctx.drawImage(PassICN, 960, 475, 186, 75);
+					}
+					else if (language == 3){
+						ctx.drawImage(YouCantPlayJP, 660, 475, 186, 75);
+						ctx.drawImage(PassIJP, 960, 475, 186, 75);
+					}
+				}
+				ctx.drawImage(LanguageBar, 90, 135, 384, 80);
+			}
+//drawImage(YouCanPlay, 660, 475, 186, 75);drawImage(YouCantPlay, 660, 475, 186, 75);drawImage(PassI, 960, 475, 186, 75);			
+			function drawButton(){
+				if (gameplay == true){
+					if (language == 1){
+						if (play == true){
+							ctx.drawImage(YouCanPlay, 660, 475, 186, 75);
+							ctx.drawImage(PassI, 960, 475, 186, 75);
+							ctx.drawImage(CardsLog, 610, 330, 288, 60);
+							if (Large == true){
+								if (playerTurn != 1){
+									ctx.drawImage(Superiority, 565, 390, 384, 80);
+								}
+							}
+						}
+						else{
+							ctx.drawImage(YouCantPlay, 660, 475, 186, 75);
+							ctx.drawImage(PassI, 960, 475, 186, 75);
+							ctx.drawImage(CardsLog, 610, 330, 288, 60);
+							if (Large == true){
+								if (playerTurn != 1){
+									ctx.drawImage(Superiority, 565, 390, 384, 80);
+								}
+							}
+						}
+					}
+					else if (language == 2){
+						if (play == true){
+							ctx.drawImage(YouCanPlayCN, 660, 475, 186, 75);
+							ctx.drawImage(PassICN, 960, 475, 186, 75);
+							ctx.drawImage(CardsLogCN, 610, 330, 288, 60);
+							if (Large == true){
+								if (playerTurn != 1){
+									ctx.drawImage(SuperiorityCN, 565, 390, 384, 80);
+								}
+							}
+						}
+						else{
+							ctx.drawImage(YouCantPlayCN, 660, 475, 186, 75);
+							ctx.drawImage(PassICN, 960, 475, 186, 75);
+							ctx.drawImage(CardsLogCN, 610, 330, 288, 60);
+							if (Large == true){
+								if (playerTurn != 1){
+									ctx.drawImage(SuperiorityCN, 565, 390, 384, 80);
+								}
+							}
+						}
+					}
+					else if (language == 3){
+						if (play == true){
+							ctx.drawImage(YouCanPlayJP, 660, 475, 186, 75);
+							ctx.drawImage(PassIJP, 960, 475, 186, 75);
+							ctx.drawImage(CardsLogJP, 610, 330, 288, 60);
+							if (Large == true){
+								if (playerTurn != 1){
+									ctx.drawImage(SuperiorityJP, 565, 390, 384, 80);
+								}
+							}
+						}
+						else{
+							ctx.drawImage(YouCantPlayJP, 660, 475, 186, 75);
+							ctx.drawImage(PassIJP, 960, 475, 186, 75);
+							ctx.drawImage(CardsLogJP, 610, 330, 288, 60);
+							if (Large == true){
+								if (playerTurn != 1){
+									ctx.drawImage(SuperiorityJP, 565, 390, 384, 80);
+								}
+							}
+						}
+					}
+				}
+				ctx.drawImage(LanguageBar, 90, 135, 384, 80);
+			}
+						
+			
+			
+			function playCardz(){
+				if (gameplay == true){
+					if (human == true){
+						if (play == true){
+							var CPL = pendingOne.length; 
+							for (var i = 0; i < CPL; i++){
+								linearSearchTwo(i)
+							}
+							logCards();
+							checkOne();
+							checkWIN();
+							stopCounting();
+							PlayedPass();
+							//RoundCheck();
+						}
+					}
+					pendingOne = [];
+					play = false;
+					cx = 0;
+					cy = 0;
+					y1 = 600;
+					y2 = 600;
+					y3 = 600;
+					y4 = 600;
+					y5 = 600;
+					y6 = 600;
+					y7 = 600;
+					y8 = 600;
+					y9 = 600;
+					y10 = 600;
+					y11 = 600;
+					y12 = 600;
+					y13 = 600;
+					selected1 = false;
+					selected2 = false;
+					selected3 = false;
+					selected4 = false;
+					selected5 = false;
+					selected6 = false;
+					selected7 = false;
+					selected8 = false;
+					selected9 = false;
+					selected10 = false;
+					selected11 = false;
+					selected12 = false;
+					selected13 = false;
+					checkOne();
+					showLog(sx1, sy1, 0);
+					showLog(sx2, sy2, 1);
+					showLog(sx3, sy3, 2);
+					showLog(sx4, sy4, 3);
+					showLog(sx5, sy5, 4);
+					drawButton();
+					drawFinal();
+				}
+				else{
+					if (playerTurn == 1){//reset everything
+						gameplay = true;
+						s = 45;
+						document.getElementById("buttonPlay").innerHTML = IDbuttonPlay;
+						document.getElementById("buttonPlay").style.color = "rgba(0, 0, 0, 0)";
+						document.getElementById("buttonPass").style.color = "rgba(0, 0, 0, 0)";
+						document.getElementById("cardLog").style.color = "rgba(0, 0, 0, 0)";
+						document.getElementById("buttonPass").innerHTML = IDbuttonPass;
+						document.getElementById("cardLog").innerHTML = IDCardLog;
+						document.getElementById("PlayersRound").innerHTML = IDPlayersRound;
+						document.getElementById("CLGN").innerHTML = "Language AAA";
+						startCounting();
+						cx = e.clientX;
+						cy = e.clientY;
+						checkOne();
+						ctx.drawImage(YouCantPlay, 660, 475, 186, 75);
+						ctx.drawImage(PassI, 960, 475, 186, 75);
+						ctx.drawImage(CardsLog, 610, 330, 288, 60);
+						ctx.drawImage(LanguageBar, 90, 135, 384, 80);
+					}
+				}
+			}
+			
+			function startCounting(){
+				AUTO = setTimeout(AutoPassing, 45000);
+			}
+			
+			function stopCounting(){
+				clearTimeout(AUTO);
+			}
+			
+			function AIONE(){
+				if (gameplay == true){
+					if (human == false){
+						found1 = false;
+						found10 = true;
+						var CL = lastPlay.length;
+						if (Large == true){
+							do{
+								var nim = 1;
+								if (found10 == true){
+									var xam = 3;
+								}
+								else{
+									var xam = 2;
+								}
+								var V = rand(nim, xam);
+								if (V == 1){
+									var CHPL = CardThree.length;
+									if (CHPL == 1){
+										found10 = true;
+										N = CardTwo.length - 1;
+										logCardsTwo(0, N);
+										PlayCardzAI();
+									}
+									else{
+										var min = 0;
+										var max = 2;
+										N = rand(min, max);
+										while (N > CardTwo.length - 1){
+											N = rand(min, max);
+										}
+										found10 = true;
+										lastPlay = [];
+										logCardsTwo(0, N);
+										PlayCardzAI();
+									}
+								}
+								if (V == 2){
+									for (var i = 0; i < CardTwo.length; i++){
+										var L1 = i - 1;
+										if (CardTwo[i]%2 === 0){//checks black card
+											if (CardTwo[i]%4 === 0){//checks spade
+												if (CardTwo[i] - CardTwo[L1] == 1){
+													found10 = true;
+													lastPlay = [];
+													logCardsTwo(0, i - 1);
+													logCardsTwo(1, i - 1);
+													PlayCardzAI();
+													{break;}
+												}
+												else if (CardTwo[i] - CardTwo[L1] == 2){
+													found10 = true;
+													lastPlay = [];
+													logCardsTwo(0, i - 1);
+													logCardsTwo(1, i - 1);
+													PlayCardzAI();
+													{break;}
+												}
+												else if (CardTwo[i] - CardTwo[L1] == 3){
+													found10 = true;
+													lastPlay = [];
+													logCardsTwo(0, i - 1);
+													logCardsTwo(1, i - 1);
+													PlayCardzAI();
+													{break;}
+												}
+												else{
+													found10 = false;
+												}
+											}
+											else{
+												if (CardTwo[i] - CardTwo[L1] == 1){//check for club
+													found10 = true;
+													lastPlay = [];
+													logCardsTwo(0, i - 1);
+													logCardsTwo(1, i - 1);
+													PlayCardzAI();
+													{break;}
+												}
+												else{
+													found10 = false;
+												}
+											}
+										}
+										else{
+											var upper = CardTwo[i] + 1;
+											var lower = CardTwo[i] - 1;
+											if (upper%4 === 0){//check for heart
+												if (CardTwo[i] - CardTwo[L1] == 1){
+													found10 = true;
+													lastPlay = [];
+													logCardsTwo(0, i - 1);
+													logCardsTwo(1, i - 1);
+													PlayCardzAI();
+													{break;}
+												}
+												else if(CardTwo[i] - CardTwo[L1] == 2){
+													found10 = true;
+													lastPlay = [];
+													logCardsTwo(0, i - 1);
+													logCardsTwo(1, i - 1);
+													PlayCardzAI();
+													{break;}
+												}
+												else{
+													found10 = false;
+												}
+											}
+											else if (lower%4 === 0){//diamond
+												found10 = false;
+											}
+										}
+									}
+								}
+							}
+							while (found10 == false);
+						}
+						else{
+							if (CL == 1){
+								var CHPL = CardThree.length;
+								if (CHPL == 1){
+									N = CardTwo.length - 1;
+									if (CardTwo[N] > lastPlay[0]){
+										found1 = true;
+										lastPlay = [];
+										logCardsTwo(0, N);
+									}
+									else{
+										found1 = false;
+									}
+								}
+								else{
+									for (var i = 0; i < CardTwo.length; i++){
+										if (CardTwo[i] > lastPlay[0]){
+											found1 = true;
+											var min = i;
+											var max = i + 2;
+											N = rand(min, max);
+											while (N > CardTwo.length - 1){
+												N = rand(min, max);
+											}
+											lastPlay = [];
+											logCardsTwo(0, N);
+											{break;}
+										}
+									}
+								}
+								if (found1 == false){
+									AutoPassing();
+								}
+								else{
+									PlayCardzAI();
+								}
+							}
+							else if (CL == 2){
+								for (var i = 0; i < CardTwo.length; i++){
+									var L1 = i - 1;
+									if (CardTwo[i] > lastPlay[1]){
+										if (CardTwo[i]%2 === 0){
+											if (CardTwo[i]%4 === 0){
+												if (CardTwo[i] - CardTwo[L1] == 1){
+													found1 = true;
+													lastPlay = [];
+													logCardsTwo(0, i - 1);
+													logCardsTwo(1, i - 1);
+													{break;}
+												}
+												else if (CardTwo[i] - CardTwo[L1] == 2){
+													found1 = true;
+													lastPlay = [];
+													logCardsTwo(0, i - 1);
+													logCardsTwo(1, i - 1);
+													{break;}
+												}
+												else if (CardTwo[i] - CardTwo[L1] == 3){
+													found1 = true;
+													lastPlay = [];
+													logCardsTwo(0, i - 1);
+													logCardsTwo(1, i - 1);
+													{break;}
+												}
+												else{
+													found1 = false;
+												}
+											}
+											else{
+												if (CardTwo[i] - CardTwo[L1] == 1){//If the lower card is the red card, the combination is valid. 
+													found1 = true;
+													lastPlay = [];
+													logCardsTwo(0, i - 1);
+													logCardsTwo(1, i - 1);
+													{break;}
+												}
+												else{
+													found1 = false;
+												}
+											}
+										}
+										else{
+											var upper = CardTwo[i] + 1;
+											var lower = CardTwo[i] - 1;
+											if (upper%4 === 0){
+												if (CardTwo[i] - CardTwo[L1] == 1){
+													found1 = true;
+													lastPlay = [];
+													logCardsTwo(0, i - 1);
+													logCardsTwo(1, i - 1);
+													{break;}
+												}
+												else if(CardTwo[i] - CardTwo[L1] == 2){
+													found1 = true;
+													lastPlay = [];
+													logCardsTwo(0, i - 1);
+													logCardsTwo(1, i - 1);
+													{break;}
+												}
+												else{
+													found1 = false;
+												}
+											}
+											else if (lower%4 === 0){
+												found1 = false;
+											}
+										}
+									}
+								}
+								if (found1 == false){
+									AutoPassing();
+								}
+								else{
+									PlayCardzAI();
+								}
+							}
+							else{
+								AutoPassing();
+							}
+						}	
+					}
+				}
+			}
+			
+			function AITWO(){
+				if (gameplay == true){
+					if (human == false){
+						found2 = false;
+						found20 = true;
+						var CL = lastPlay.length;
+						if (Large == true){
+							do{
+								var nim = 1;
+								if (found20 == true){
+									var xam = 3;
+								}
+								else{
+									var xam = 2;
+								}
+								var V = rand(nim, xam);
+								if (V == 1){
+									var CFPL = CardFour.length;
+									if (CFPL == 1){
+										found20 = true;
+										N = CardThree.length - 1;
+										logCardsThree(0, N);
+									}
+									else{
+										var min = 0;
+										var max = 2;
+										N = rand(min, max);
+										while (N > CardThree.length - 1){
+											N = rand(min, max);
+										}
+										found20 = true;
+										lastPlay = [];
+										logCardsThree(0, N);
+										PlayCardzAI();
+									}
+								}
+								if (V == 2){
+									for (var i = 0; i < CardThree.length; i++){
+										var L1 = i - 1;
+										if (CardThree[i]%2 === 0){
+											if (CardThree[i]%4 === 0){
+												if (CardThree[i] - CardThree[L1] == 1){
+													found20 = true;
+													lastPlay = [];
+													logCardsThree(0, i - 1);
+													logCardsThree(1, i - 1);
+													PlayCardzAI();
+													{break;}
+												}
+												else if (CardThree[i] - CardThree[L1] == 2){
+													found20 = true;
+													lastPlay = [];
+													logCardsThree(0, i - 1);
+													logCardsThree(1, i - 1);
+													PlayCardzAI();
+													{break;}
+												}
+												else if (CardThree[i] - CardThree[L1] == 3){
+													found20 = true;
+													lastPlay = [];
+													logCardsThree(0, i - 1);
+													logCardsThree(1, i - 1);
+													PlayCardzAI();
+													{break;}
+												}
+												else{
+													found20 = false;
+												}
+											}
+											else{
+												if (CardThree[i] - CardThree[L1] == 1){//If the lower card is the red card, the combination is valid. 
+													found20 = true;
+													lastPlay = [];
+													logCardsThree(0, i - 1);
+													logCardsThree(1, i - 1);
+													PlayCardzAI();
+													{break;}
+												}
+												else{
+													found20 = false;
+												}
+											}
+										}
+										else{
+											var upper = CardThree[i] + 1;
+											var lower = CardThree[i] - 1;
+											if (upper%4 === 0){
+												if (CardThree[i] - CardThree[L1] == 1){
+													found20 = true;
+													lastPlay = [];
+													logCardsThree(0, i - 1);
+													logCardsThree(1, i - 1);
+													PlayCardzAI();
+													{break;}
+												}
+												else if(CardThree[i] - CardThree[L1] == 2){
+													found20 = true;
+													lastPlay = [];
+													logCardsThree(0, i - 1);
+													logCardsThree(1, i - 1);
+													PlayCardzAI();
+													{break;}
+												}
+												else{
+													found20 = false;
+												}
+											}
+											else if (lower%4 === 0){
+												found20 = false;
+											}
+										}
+									}
+								}
+							}
+							while (found20 == false);
+						}
+						else{
+							if (CL == 1){
+								var CFPL = CardFour.length;
+								if (CFPL == 1){
+									N = CardThree.length - 1;
+									if (CardThree[N] > lastPlay[0]){
+										found2 = true;
+										lastPlay = [];
+										logCardsThree(0, N);
+									}
+									else{
+										found2 = false;
+									}
+								}
+								else{
+									for (var i = 0; i < CardThree.length; i++){
+										if (CardThree[i] > lastPlay[0]){
+											found2 = true;
+											var min = i;
+											var max = i + 2;
+											N = rand(min, max);
+											while (N > CardThree.length - 1){
+												N = rand(min, max);
+											}
+											lastPlay = [];
+											logCardsThree(0, N);
+											{break;}
+										}
+									}
+								}
+								if (found2 == false){
+									AutoPassing();
+								}
+								else{
+									PlayCardzAI();
+								}
+							}
+							else if (CL == 2){
+								for (var i = 0; i < CardThree.length; i++){
+									var L1 = i - 1;
+									if (CardThree[i] > lastPlay[1]){
+										if (CardThree[i]%2 === 0){
+											if (CardThree[i]%4 === 0){
+												if (CardThree[i] - CardThree[L1] == 1){
+													found2 = true;
+													lastPlay = [];
+													logCardsThree(0, i - 1);
+													logCardsThree(1, i - 1);
+													{break;}
+												}
+												else if (CardThree[i] - CardThree[L1] == 2){
+													found2 = true;
+													lastPlay = [];
+													logCardsThree(0, i - 1);
+													logCardsThree(1, i - 1);
+													{break;}
+												}
+												else if (CardThree[i] - CardThree[L1] == 3){
+													found2 = true;
+													lastPlay = [];
+													logCardsThree(0, i - 1);
+													logCardsThree(1, i - 1);
+													{break;}
+												}
+												else{
+													found2 = false;
+												}
+											}
+											else{
+												if (CardThree[i] - CardThree[L1] == 1){//If the lower card is the red card, the combination is valid. 
+													found2 = true;
+													lastPlay = [];
+													logCardsThree(0, i - 1);
+													logCardsThree(1, i - 1);
+													{break;}
+												}
+												else{
+													found2 = false;
+												}
+											}
+										}
+										else{
+											var upper = CardThree[i] + 1;
+											var lower = CardThree[i] - 1;
+											if (upper%4 === 0){
+												if (CardThree[i] - CardThree[L1] == 1){
+													found2 = true;
+													lastPlay = [];
+													logCardsThree(0, i - 1);
+													logCardsThree(1, i - 1);
+													{break;}
+												}
+												else if(CardThree[i] - CardThree[L1] == 2){
+													found2 = true;
+													lastPlay = [];
+													logCardsThree(0, i - 1);
+													logCardsThree(1, i - 1);
+													{break;}
+												}
+												else{
+													found2 = false;
+												}
+											}
+											else if (lower%4 === 0){
+												found2 = false;
+											}
+										}
+									}
+								}
+								if (found2 == false){
+									AutoPassing();
+								}
+								else{
+									PlayCardzAI();
+								}
+							}
+							else{
+								AutoPassing();
+							}
+						}	
+					}
+				}
+			}
+			
+			function AITHREE(){
+				if (gameplay == true){
+					if (human == false){
+						found3 = false;
+						found30 = true;
+						var CL = lastPlay.length;
+						if (Large == true){
+							do{
+								var nim = 1;
+								if (found30 == true){
+									var xam = 3;
+								}
+								else{
+									var xam = 2;
+								}
+								var V = rand(nim, xam);
+								if (V == 1){
+									var COPL = CardOne.length;
+									if (COPL == 1){
+										found30 = true;
+										N = CardFour.length - 1;
+										logCardsFour(0, N);
+										PlayCardzAI();
+									}
+									else{
+										var min = 0;
+										var max = 2;
+										N = rand(min, max);
+										while (N > CardFour.length - 1){
+											N = rand(min, max);
+										}
+										found30 = true;
+										lastPlay = [];
+										logCardsFour(0, N);
+										PlayCardzAI();
+									}
+								}
+								if (V == 2){
+									for (var i = 0; i < CardFour.length; i++){
+									var L1 = i - 1;
+										if (CardFour[i]%2 === 0){
+											if (CardFour[i]%4 === 0){
+												if (CardFour[i] - CardFour[L1] == 1){
+													found30 = true;
+													lastPlay = [];
+													logCardsFour(0, i - 1);
+													logCardsFour(1, i - 1);
+													PlayCardzAI();
+													{break;}
+												}
+												else if (CardFour[i] - CardFour[L1] == 2){
+													found30 = true;
+													lastPlay = [];
+													logCardsFour(0, i - 1);
+													logCardsFour(1, i - 1);
+													PlayCardzAI();
+													{break;}
+												}
+												else if (CardFour[i] - CardFour[L1] == 3){
+													found30 = true;
+													lastPlay = [];
+													logCardsFour(0, i - 1);
+													logCardsFour(1, i - 1);
+													PlayCardzAI();
+													{break;}
+												}
+												else{
+													found30 = false;
+												}
+											}
+											else{
+												if (CardFour[i] - CardFour[L1] == 1){//If the lower card is the red card, the combination is valid. 
+													found30 = true;
+													lastPlay = [];
+													logCardsFour(0, i - 1);
+													logCardsFour(1, i - 1);
+													PlayCardzAI();
+													{break;}
+												}
+												else{
+													found30 = false;
+												}
+											}
+										}
+										else{
+											var upper = CardFour[i] + 1;
+											var lower = CardFour[i] - 1;
+											if (upper%4 === 0){
+												if (CardFour[i] - CardFour[L1] == 1){
+													found30 = true;
+													lastPlay = [];
+													logCardsFour(0, i - 1);
+													logCardsFour(1, i - 1);
+													PlayCardzAI();
+													{break;}
+												}
+												else if(CardFour[i] - CardFour[L1] == 2){
+													found30 = true;
+													lastPlay = [];
+													logCardsFour(0, i - 1);
+													logCardsFour(1, i - 1);
+													PlayCardzAI();
+													{break;}
+												}
+												else{
+													found30 = false;
+												}
+											}
+											else if (lower%4 === 0){
+												found30 = false;
+											}
+										}
+									}
+								}
+							}
+							while (found30 == false);
+						}
+						else{
+							if (CL == 1){
+								var COPL = CardOne.length;
+								if (COPL == 1){
+									N = CardFour.length - 1;
+									if (CardFour[N] > lastPlay[0]){
+										found3 = true;
+										lastPlay = [];
+										logCardsFour(0, N);
+									}
+									else{
+										found3 = false;
+									}
+								}
+								else{
+									for (var i = 0; i < CardFour.length; i++){
+										if (CardFour[i] > lastPlay[0]){
+											found3 = true;
+											var min = i;
+											var max = i + 2;
+											N = rand(min, max);
+											while (N > CardFour.length - 1){
+												N = rand(min, max);
+											}
+											lastPlay = [];
+											logCardsFour(0, N);
+											{break;}
+										}
+									}
+								}
+								if (found3 == false){
+									AutoPassing();
+								}
+								else{
+									PlayCardzAI();
+								}
+							}
+							else if (CL == 2){
+								for (var i = 0; i < CardFour.length; i++){
+									var L1 = i - 1;
+									if (CardFour[i] > lastPlay[1]){
+										if (CardFour[i]%2 === 0){
+											if (CardFour[i]%4 === 0){
+												if (CardFour[i] - CardFour[L1] == 1){
+													found3 = true;
+													lastPlay = [];
+													logCardsFour(0, i - 1);
+													logCardsFour(1, i - 1);
+													{break;}
+												}
+												else if (CardFour[i] - CardFour[L1] == 2){
+													found3 = true;
+													lastPlay = [];
+													logCardsFour(0, i - 1);
+													logCardsFour(1, i - 1);
+													{break;}
+												}
+												else if (CardFour[i] - CardFour[L1] == 3){
+													found3 = true;
+													lastPlay = [];
+													logCardsFour(0, i - 1);
+													logCardsFour(1, i - 1);
+													{break;}
+												}
+												else{
+													found3 = false;
+												}
+											}
+											else{
+												if (CardFour[i] - CardFour[L1] == 1){//If the lower card is the red card, the combination is valid. 
+													found3 = true;
+													lastPlay = [];
+													logCardsFour(0, i - 1);
+													logCardsFour(1, i - 1);
+													{break;}
+												}
+												else{
+													found3 = false;
+												}
+											}
+										}
+										else{
+											var upper = CardFour[i] + 1;
+											var lower = CardFour[i] - 1;
+											if (upper%4 === 0){
+												if (CardFour[i] - CardFour[L1] == 1){
+													found3 = true;
+													lastPlay = [];
+													logCardsFour(0, i - 1);
+													logCardsFour(1, i - 1);
+													{break;}
+												}
+												else if(CardFour[i] - CardFour[L1] == 2){
+													found3 = true;
+													lastPlay = [];
+													logCardsFour(0, i - 1);
+													logCardsFour(1, i - 1);
+													{break;}
+												}
+												else{
+													found3 = false;
+												}
+											}
+											else if (lower%4 === 0){
+												found3 = false;
+											}
+										}
+									}
+								}
+								if (found3 == false){
+									AutoPassing();
+								}
+								else{
+									PlayCardzAI();
+								}
+							}
+							else{
+								AutoPassing();
+							}
+						}	
+					}
+				}
+			}
+			
+			function PlayCardzAI(){
+				checkWIN();
+				checkOne();
+				drawFinal();
+				drawButton();
+				PlayedPass();
+				showLog(sx1, sy1, 0);
+				showLog(sx2, sy2, 1);
+				showLog(sx3, sy3, 2);
+				showLog(sx4, sy4, 3);
+				showLog(sx5, sy5, 4);
+				}
+				
+			function logCardsTwo(x, y){
+				lastPlay[x] = CardTwo[y];
+				CardTwo.splice(y, 1);
+			}
+			
+			function logCardsThree(x, y){
+				lastPlay[x] = CardThree[y];
+				CardThree.splice(y, 1);
+			}
+			
+			function logCardsFour(x, y){
+				lastPlay[x] = CardFour[y];
+				CardFour.splice(y, 1);
+			}
+			
+			
+			
+			function AutoPassing(){
+				pendingOne = [];
+				play = false;
+				cx = 0;
+				cy = 0;
+				y1 = 600;
+				y2 = 600;
+				y3 = 600;
+				y4 = 600;
+				y5 = 600;
+				y6 = 600;
+				y7 = 600;
+				y8 = 600;
+				y9 = 600;
+				y10 = 600;
+				y11 = 600;
+				y12 = 600;
+				y13 = 600;
+				selected1 = false;
+				selected2 = false;
+				selected3 = false;
+				selected4 = false;
+				selected5 = false;
+				selected6 = false;
+				selected7 = false;
+				selected8 = false;
+				selected9 = false;
+				selected10 = false;
+				selected11 = false;
+				selected12 = false;
+				selected13 = false;
+				checkOne();
+				if (gameplay == true){
+					var checkNum = playerTurn;
+					checkNum -= 1;
+					if (playerTurn == 1){//Player shift to AIONE, if the 45 seconds gap the player does not play the card. 
+						s = "3"
+						pendingOne = [];
+						play = false;
+						human = false;
+						playerTurn = playerTurn + 1;
+						document.getElementById("buttonPlay").style.color = "rgba(0, 0, 0, 0)";
+						drawButton();
+						document.getElementById("second").innerHTML = s;
+						document.getElementById("second").style.color = "blue";
+						setTimeout(AIONE, 3000);
+					}
+					else if (playerTurn%4 === 0){//AITHREE shift to Player, if AITHREE could not find any suitable cards to play. 
+						s = "45"
+						pendingOne = [];
+						play = false;
+						human = true;
+						playerTurn = playerTurn + 1;
+						document.getElementById("buttonPlay").style.color = "rgba(0, 0, 0, 0)";
+						drawButton();
+						document.getElementById("second").innerHTML = s;
+						document.getElementById("second").style.color = "red";
+						checkLarge();
+						startCounting();
+					}
+					else if (checkNum%4 === 0){//Player shift to AIONE, if the 45 seconds gap the player does not play the card. 
+						s = "3"
+						pendingOne = [];
+						play = false;
+						human = false;
+						playerTurn = playerTurn + 1;
+						document.getElementById("buttonPlay").style.color = "rgba(0, 0, 0, 0)";
+						drawButton();
+						document.getElementById("second").innerHTML = s;
+						document.getElementById("second").style.color = "blue";
+						checkLarge();
+						setTimeout(AIONE, 3000);
+					}
+					else if (checkNum%2 === 0){//AITWO shift to AITHREE, if AITWO could not find any suitable cards to play.
+						s = "3"
+						pendingOne = [];
+						play = false;
+						human = false;
+						playerTurn = playerTurn + 1;
+						document.getElementById("buttonPlay").style.color = "rgba(0, 0, 0, 0)";
+						drawButton();
+						document.getElementById("second").innerHTML = s;
+						document.getElementById("second").style.color = "blue";
+						checkLarge();
+						setTimeout(AITHREE, 3000);
+					}
+					else{//AIONE shift to AITWO, if AIONE could not find any suitable cards to play.
+						s = "3"
+						pendingOne = [];
+						play = false;
+						human = false;
+						playerTurn = playerTurn + 1;
+						document.getElementById("buttonPlay").style.color = "rgba(0, 0, 0, 0)";
+						drawButton();
+						document.getElementById("second").innerHTML = s;
+						document.getElementById("second").style.color = "blue";
+						checkLarge();
+						setTimeout(AITWO, 3000);
+					}
+				}
+				else{
+					s = "";
+					document.getElementById("second").innerHTML = s;
+					stopCounting();
+				}
+				RoundCheck();
+			}
+		
+			function Pass(){//Player shift to AIONE, if the Player could not fint any suitable cards to play. 
+				if (gameplay == true){
+					pendingOne = [];
+					if (Large == true){
+						lastPlay = [];
+					}
+					play = false;
+					cx = 0;
+					cy = 0;
+					y1 = 600;
+					y2 = 600;
+					y3 = 600;
+					y4 = 600;
+					y5 = 600;
+					y6 = 600;
+					y7 = 600;
+					y8 = 600;
+					y9 = 600;
+					y10 = 600;
+					y11 = 600;
+					y12 = 600;
+					y13 = 600;
+					selected1 = false;
+					selected2 = false;
+					selected3 = false;
+					selected4 = false;
+					selected5 = false;
+					selected6 = false;
+					selected7 = false;
+					selected8 = false;
+					selected9 = false;
+					selected10 = false;
+					selected11 = false;
+					selected12 = false;
+					selected13 = false;
+					checkOne();
+					if (gameplay == true){
+						if (human == true){
+							stopCounting();
+							var checkNum = playerTurn;
+							checkNum -= 1;
+							if (checkNum == 0){
+								s = "3"
+								pendingOne = [];
+								play = false;
+								human = false;
+								playerTurn = playerTurn + 1;
+								document.getElementById("buttonPlay").style.color = "rgba(0, 0, 0, 0)";
+								drawButton();
+								document.getElementById("second").innerHTML = s;
+								document.getElementById("second").style.color = "blue";
+								setTimeout(AIONE, 3000);
+							}
+							else if (checkNum%4 === 0){
+								s = "3"
+								pendingOne = [];
+								play = false;
+								human = false;
+								playerTurn = playerTurn + 1;
+								document.getElementById("buttonPlay").style.color = "rgba(0, 0, 0, 0)";
+								drawButton();
+								document.getElementById("second").innerHTML = s;
+								document.getElementById("second").style.color = "blue";
+								checkLarge();
+								setTimeout(AIONE, 3000);
+							}
+						}
+						else{
+							drawButton();
+						}
+					}
+					else{
+						s = "";
+						document.getElementById("second").innerHTML = s;
+						
+						stopCounting();
+					}
+					RoundCheck();
+				}
+				else{
+					if (setting == false){
+						setting = true;
+						document.getElementById("cardLog").innerHTML = "Setting Department";
+						document.getElementById("cardLog").style.color = "purple";
+						document.getElementById("buttonSettingBack").innerHTML = "<";
+						document.getElementById("buttonSettingBack").style.color = "blue";
+						document.getElementById("buttonPlay").style.color = "rgba(0, 0, 0, 0)";
+						document.getElementById("buttonPlay").innerHTML = "";
+						document.getElementById("buttonPass").style.color = "rgba(0, 0, 0, 0)";
+						document.getElementById("buttonPass").innerHTML = "";
+					}
+				}
+			}
+			
+			function Back(){
+				if (setting == true){
+					setting = false;
+					document.getElementById("buttonPlay").style.color = "red";
+					document.getElementById("buttonPlay").innerHTML = "PLAY";
+					document.getElementById("buttonPass").style.color = "blue";
+					document.getElementById("buttonPass").innerHTML = "SETTING";
+					document.getElementById("buttonSettingBack").innerHTML = "";
+					document.getElementById("buttonSettingBack").style.color = "rgba(0, 0, 0, 0)";
+					document.getElementById("cardLog").innerHTML = "";
+				}
+			}
+			
+			function PlayedPass(){
+				if (gameplay == true){
+					ctx.clearRect(565, 390, 384, 80);
+					if (human == true){
+						stopCounting();
+						var checkNum = playerTurn;
+						checkNum -= 1;
+						if (checkNum == 0){//Player shift to AIONE, with the card is played. 
+							s = "3"
+							pendingOne = [];
+							play = false;
+							human = false;
+							Large = false;
+							LargeCount = 1;
+							IDPlayersRound = "";
+							document.getElementById("PlayersRound").innerHTML = IDPlayersRound;
+							playerTurn = playerTurn + 1;
+							document.getElementById("buttonPlay").style.color = "rgba(0, 0, 0, 0)";
+							drawButton();
+							document.getElementById("second").innerHTML = s;
+							document.getElementById("second").style.color = "blue";
+							setTimeout(AIONE, 3000);
+						}
+						else if (checkNum%4 === 0){
+							s = "3"
+							pendingOne = [];
+							play = false;
+							human = false;
+							Large = false;
+							LargeCount = 1;
+							IDPlayersRound = "";
+							document.getElementById("PlayersRound").innerHTML = IDPlayersRound;
+							playerTurn = playerTurn + 1;
+							document.getElementById("buttonPlay").style.color = "rgba(0, 0, 0, 0)";
+							drawButton();
+							document.getElementById("second").innerHTML = s;
+							document.getElementById("second").style.color = "blue";
+							setTimeout(AIONE, 3000);
+						}
+					}
+					else{
+						var checkNum = playerTurn;
+						checkNum -= 1;
+						if (playerTurn%4 === 0){
+							s = "45"
+							pendingOne = [];
+							play = false;
+							human = true;
+							Large = false;
+							LargeCount = 1;
+							IDPlayersRound = "";
+							document.getElementById("PlayersRound").innerHTML = IDPlayersRound;
+							playerTurn = playerTurn + 1;
+							document.getElementById("buttonPlay").style.color = "rgba(0, 0, 0, 0)";
+							drawButton();
+							document.getElementById("second").innerHTML = s;
+							document.getElementById("second").style.color = "red";
+							startCounting();
+						}
+						else if (checkNum%2 === 0){
+							s = "3"
+							pendingOne = [];
+							play = false;
+							human = false;
+							Large = false;
+							LargeCount = 1;
+							IDPlayersRound = "";
+							document.getElementById("PlayersRound").innerHTML = IDPlayersRound;
+							playerTurn = playerTurn + 1;
+							document.getElementById("buttonPlay").style.color = "rgba(0, 0, 0, 0)";
+							drawButton();
+							document.getElementById("second").innerHTML = s;
+							document.getElementById("second").style.color = "blue";
+							setTimeout(AITHREE, 3000);
+						}
+						else{
+							s = "3"
+							pendingOne = [];
+							play = false;
+							human = false;
+							Large = false;
+							LargeCount = 1;
+							IDPlayersRound = "";
+							document.getElementById("PlayersRound").innerHTML = IDPlayersRound;
+							playerTurn = playerTurn + 1;
+							document.getElementById("buttonPlay").style.color = "rgba(0, 0, 0, 0)";
+							drawButton();
+							document.getElementById("second").innerHTML = s;
+							document.getElementById("second").style.color = "blue";
+							setTimeout(AITWO, 3000);
+						}
+					}
+				}
+				else{
+					s = "";
+					document.getElementById("second").innerHTML = s;
+					stopCounting();
+				}
+				RoundCheck();
+			}
+			
+			function changeSecond(){
+				if (s > 0){
+					s = s - 1;
+					document.getElementById("second").innerHTML = s;
+					}
+				}
+				
+			
+			function drawCardOne(x, y, z){//intended to draw the correspond cards in the array into the designated coordinate. 
+				if (CardOne[z] == 1){
+					ctx.drawImage(card3d, x, y, 120, 160);
+					}	
+				else if (CardOne[z] == 2){
+					ctx.drawImage(card3c, x, y, 120, 160);
+					}
+				else if (CardOne[z] == 3){
+					ctx.drawImage(card3h, x, y, 120, 160);
+					}
+				else if (CardOne[z] == 4){
+					ctx.drawImage(card3s, x, y, 120, 160);
+					}
+				else if (CardOne[z] == 5){
+					ctx.drawImage(card4d, x, y, 120, 160);
+					}
+				else if (CardOne[z] == 6){
+					ctx.drawImage(card4c, x, y, 120, 160);
+					}
+				else if (CardOne[z] == 7){
+					ctx.drawImage(card4h, x, y, 120, 160);
+					}
+				else if (CardOne[z] == 8){
+					ctx.drawImage(card4s, x, y, 120, 160);
+					}
+				else if (CardOne[z] == 9){
+					ctx.drawImage(card5d, x, y, 120, 160);
+					}
+				else if (CardOne[z] == 10){
+					ctx.drawImage(card5c, x, y, 120, 160);
+					}
+				else if (CardOne[z] == 11){
+					ctx.drawImage(card5h, x, y, 120, 160);
+					}
+				else if (CardOne[z] == 12){
+					ctx.drawImage(card5s, x, y, 120, 160);
+					}
+				else if (CardOne[z] == 13){
+					ctx.drawImage(card6d, x, y, 120, 160);
+					}
+				else if (CardOne[z] == 14){
+					ctx.drawImage(card6c, x, y, 120, 160);
+					}	
+				else if (CardOne[z] == 15){
+					ctx.drawImage(card6h, x, y, 120, 160);
+					}
+				else if (CardOne[z] == 16){
+					ctx.drawImage(card6s, x, y, 120, 160);
+					}
+				else if (CardOne[z] == 17){
+					ctx.drawImage(card7d, x, y, 120, 160);
+					}
+				else if (CardOne[z] == 18){
+					ctx.drawImage(card7c, x, y, 120, 160);
+					}
+				else if (CardOne[z] == 19){
+					ctx.drawImage(card7h, x, y, 120, 160);
+					}
+				else if (CardOne[z] == 20){
+					ctx.drawImage(card7s, x, y, 120, 160);
+					}
+				else if (CardOne[z] == 21){
+					ctx.drawImage(card8d, x, y, 120, 160);
+					}
+				else if (CardOne[z] == 22){
+					ctx.drawImage(card8c, x, y, 120, 160);
+					}
+				else if (CardOne[z] == 23){
+					ctx.drawImage(card8h, x, y, 120, 160);
+					}
+				else if (CardOne[z] == 24){
+					ctx.drawImage(card8s, x, y, 120, 160);
+					}
+				else if (CardOne[z] == 25){
+					ctx.drawImage(card9d, x, y, 120, 160);
+					}
+				else if (CardOne[z] == 26){
+					ctx.drawImage(card9c, x, y, 120, 160);
+					}
+				else if (CardOne[z] == 27){
+					ctx.drawImage(card9h, x, y, 120, 160);
+					}
+				else if (CardOne[z] == 28){
+					ctx.drawImage(card9s, x, y, 120, 160);
+					}
+				else if (CardOne[z] == 29){
+					ctx.drawImage(card10d, x, y, 120, 160);
+					}
+				else if (CardOne[z] == 30){
+					ctx.drawImage(card10c, x, y, 120, 160);
+					}
+				else if (CardOne[z] == 31){
+					ctx.drawImage(card10h, x, y, 120, 160);
+					}
+				else if (CardOne[z] == 32){
+					ctx.drawImage(card10s, x, y, 120, 160);
+					}
+				else if (CardOne[z] == 33){
+					ctx.drawImage(cardjd, x, y, 120, 160);
+					}
+				else if (CardOne[z] == 34){
+					ctx.drawImage(cardjc, x, y, 120, 160);
+					}
+				else if (CardOne[z] == 35){
+					ctx.drawImage(cardjh, x, y, 120, 160);
+					}
+				else if (CardOne[z] == 36){
+					ctx.drawImage(cardjs, x, y, 120, 160);
+					}
+				else if (CardOne[z] == 37){
+					ctx.drawImage(cardqd, x, y, 120, 160);
+					}
+				else if (CardOne[z] == 38){
+					ctx.drawImage(cardqc, x, y, 120, 160);
+					}
+				else if (CardOne[z] == 39){
+					ctx.drawImage(cardqh, x, y, 120, 160);
+					}
+				else if (CardOne[z] == 40){
+					ctx.drawImage(cardqs, x, y, 120, 160);
+					}
+				else if (CardOne[z] == 41){
+					ctx.drawImage(cardkd, x, y, 120, 160);
+					}
+				else if (CardOne[z] == 42){
+					ctx.drawImage(cardkc, x, y, 120, 160);
+					}
+				else if (CardOne[z] == 43){
+					ctx.drawImage(cardkh, x, y, 120, 160);
+					}
+				else if (CardOne[z] == 44){
+					ctx.drawImage(cardks, x, y, 120, 160);
+					}
+				else if (CardOne[z] == 45){
+					ctx.drawImage(cardad, x, y, 120, 160);
+					}
+				else if (CardOne[z] == 46){
+					ctx.drawImage(cardac, x, y, 120, 160);
+					}
+				else if (CardOne[z] == 47){
+					ctx.drawImage(cardah, x, y, 120, 160);
+					}
+				else if (CardOne[z] == 48){
+					ctx.drawImage(cardas, x, y, 120, 160);
+					}
+				else if (CardOne[z] == 49){
+					ctx.drawImage(card2d, x, y, 120, 160);
+					}
+				else if (CardOne[z] == 50){
+					ctx.drawImage(card2c, x, y, 120, 160);
+					}
+				else if (CardOne[z] == 51){
+					ctx.drawImage(card2h, x, y, 120, 160);
+					}
+				else if (CardOne[z] == 52){
+					ctx.drawImage(card2s, x, y, 120, 160);
+					}
+				}
+				
+			
+			function showLog(x, y, z){
+				if (lastPlay[z] == 1){
+					ctx.drawImage(card3d, x, y, 120, 160);
+					}	
+				else if (lastPlay[z] == 2){
+					ctx.drawImage(card3c, x, y, 120, 160);
+					}
+				else if (lastPlay[z] == 3){
+					ctx.drawImage(card3h, x, y, 120, 160);
+					}
+				else if (lastPlay[z] == 4){
+					ctx.drawImage(card3s, x, y, 120, 160);
+					}
+				else if (lastPlay[z] == 5){
+					ctx.drawImage(card4d, x, y, 120, 160);
+					}
+				else if (lastPlay[z] == 6){
+					ctx.drawImage(card4c, x, y, 120, 160);
+					}
+				else if (lastPlay[z] == 7){
+					ctx.drawImage(card4h, x, y, 120, 160);
+					}
+				else if (lastPlay[z] == 8){
+					ctx.drawImage(card4s, x, y, 120, 160);
+					}
+				else if (lastPlay[z] == 9){
+					ctx.drawImage(card5d, x, y, 120, 160);
+					}
+				else if (lastPlay[z] == 10){
+					ctx.drawImage(card5c, x, y, 120, 160);
+					}
+				else if (lastPlay[z] == 11){
+					ctx.drawImage(card5h, x, y, 120, 160);
+					}
+				else if (lastPlay[z] == 12){
+					ctx.drawImage(card5s, x, y, 120, 160);
+					}
+				else if (lastPlay[z] == 13){
+					ctx.drawImage(card6d, x, y, 120, 160);
+					}
+				else if (lastPlay[z] == 14){
+					ctx.drawImage(card6c, x, y, 120, 160);
+					}	
+				else if (lastPlay[z] == 15){
+					ctx.drawImage(card6h, x, y, 120, 160);
+					}
+				else if (lastPlay[z] == 16){
+					ctx.drawImage(card6s, x, y, 120, 160);
+					}
+				else if (lastPlay[z] == 17){
+					ctx.drawImage(card7d, x, y, 120, 160);
+					}
+				else if (lastPlay[z] == 18){
+					ctx.drawImage(card7c, x, y, 120, 160);
+					}
+				else if (lastPlay[z] == 19){
+					ctx.drawImage(card7h, x, y, 120, 160);
+					}
+				else if (lastPlay[z] == 20){
+					ctx.drawImage(card7s, x, y, 120, 160);
+					}
+				else if (lastPlay[z] == 21){
+					ctx.drawImage(card8d, x, y, 120, 160);
+					}
+				else if (lastPlay[z] == 22){
+					ctx.drawImage(card8c, x, y, 120, 160);
+					}
+				else if (lastPlay[z] == 23){
+					ctx.drawImage(card8h, x, y, 120, 160);
+					}
+				else if (lastPlay[z] == 24){
+					ctx.drawImage(card8s, x, y, 120, 160);
+					}
+				else if (lastPlay[z] == 25){
+					ctx.drawImage(card9d, x, y, 120, 160);
+					}
+				else if (lastPlay[z] == 26){
+					ctx.drawImage(card9c, x, y, 120, 160);
+					}
+				else if (lastPlay[z] == 27){
+					ctx.drawImage(card9h, x, y, 120, 160);
+					}
+				else if (lastPlay[z] == 28){
+					ctx.drawImage(card9s, x, y, 120, 160);
+					}
+				else if (lastPlay[z] == 29){
+					ctx.drawImage(card10d, x, y, 120, 160);
+					}
+				else if (lastPlay[z] == 30){
+					ctx.drawImage(card10c, x, y, 120, 160);
+					}
+				else if (lastPlay[z] == 31){
+					ctx.drawImage(card10h, x, y, 120, 160);
+					}
+				else if (lastPlay[z] == 32){
+					ctx.drawImage(card10s, x, y, 120, 160);
+					}
+				else if (lastPlay[z] == 33){
+					ctx.drawImage(cardjd, x, y, 120, 160);
+					}
+				else if (lastPlay[z] == 34){
+					ctx.drawImage(cardjc, x, y, 120, 160);
+					}
+				else if (lastPlay[z] == 35){
+					ctx.drawImage(cardjh, x, y, 120, 160);
+					}
+				else if (lastPlay[z] == 36){
+					ctx.drawImage(cardjs, x, y, 120, 160);
+					}
+				else if (lastPlay[z] == 37){
+					ctx.drawImage(cardqd, x, y, 120, 160);
+					}
+				else if (lastPlay[z] == 38){
+					ctx.drawImage(cardqc, x, y, 120, 160);
+					}
+				else if (lastPlay[z] == 39){
+					ctx.drawImage(cardqh, x, y, 120, 160);
+					}
+				else if (lastPlay[z] == 40){
+					ctx.drawImage(cardqs, x, y, 120, 160);
+					}
+				else if (lastPlay[z] == 41){
+					ctx.drawImage(cardkd, x, y, 120, 160);
+					}
+				else if (lastPlay[z] == 42){
+					ctx.drawImage(cardkc, x, y, 120, 160);
+					}
+				else if (lastPlay[z] == 43){
+					ctx.drawImage(cardkh, x, y, 120, 160);
+					}
+				else if (lastPlay[z] == 44){
+					ctx.drawImage(cardks, x, y, 120, 160);
+					}
+				else if (lastPlay[z] == 45){
+					ctx.drawImage(cardad, x, y, 120, 160);
+					}
+				else if (lastPlay[z] == 46){
+					ctx.drawImage(cardac, x, y, 120, 160);
+					}
+				else if (lastPlay[z] == 47){
+					ctx.drawImage(cardah, x, y, 120, 160);
+					}
+				else if (lastPlay[z] == 48){
+					ctx.drawImage(cardas, x, y, 120, 160);
+					}
+				else if (lastPlay[z] == 49){
+					ctx.drawImage(card2d, x, y, 120, 160);
+					}
+				else if (lastPlay[z] == 50){
+					ctx.drawImage(card2c, x, y, 120, 160);
+					}
+				else if (lastPlay[z] == 51){
+					ctx.drawImage(card2h, x, y, 120, 160);
+					}
+				else if (lastPlay[z] == 52){
+					ctx.drawImage(card2s, x, y, 120, 160);
+					}
+				}
+				
+			
+			function loadCards(){//intended to load the background cards into the program. 
+				var CTPL = CardTwo.length;
+				var CHPL = CardThree.length;
+				var CFPL = CardFour.length;
+				cardBackOne(CHPL);
+				cardBackTwo(CTPL);
+				cardBackThree(CFPL);
+				}
+			
+			function cardBackOne(x){
+				if (x == 13){
+					ctx.drawImage(cardback, x1, -80, 120, 160);
+					ctx.drawImage(cardback, x2, -80, 120, 160);
+					ctx.drawImage(cardback, x3, -80, 120, 160);
+					ctx.drawImage(cardback, x4, -80, 120, 160);
+					ctx.drawImage(cardback, x5, -80, 120, 160);
+					ctx.drawImage(cardback, x6, -80, 120, 160);
+					ctx.drawImage(cardback, x7, -80, 120, 160);
+					ctx.drawImage(cardback, x8, -80, 120, 160);
+					ctx.drawImage(cardback, x9, -80, 120, 160);
+					ctx.drawImage(cardback, x10, -80, 120, 160);
+					ctx.drawImage(cardback, x11, -80, 120, 160);
+					ctx.drawImage(cardback, x12, -80, 120, 160);
+					ctx.drawImage(cardback, x13, -80, 120, 160);
+				}
+				else if (x == 12){
+					ctx.drawImage(cardback, x2, -80, 120, 160);
+					ctx.drawImage(cardback, x3, -80, 120, 160);
+					ctx.drawImage(cardback, x4, -80, 120, 160);
+					ctx.drawImage(cardback, x5, -80, 120, 160);
+					ctx.drawImage(cardback, x6, -80, 120, 160);
+					ctx.drawImage(cardback, x7, -80, 120, 160);
+					ctx.drawImage(cardback, x8, -80, 120, 160);
+					ctx.drawImage(cardback, x9, -80, 120, 160);
+					ctx.drawImage(cardback, x10, -80, 120, 160);
+					ctx.drawImage(cardback, x11, -80, 120, 160);
+					ctx.drawImage(cardback, x12, -80, 120, 160);
+					ctx.drawImage(cardback, x13, -80, 120, 160);
+				}
+				else if (x == 11){
+					ctx.drawImage(cardback, x3, -80, 120, 160);
+					ctx.drawImage(cardback, x4, -80, 120, 160);
+					ctx.drawImage(cardback, x5, -80, 120, 160);
+					ctx.drawImage(cardback, x6, -80, 120, 160);
+					ctx.drawImage(cardback, x7, -80, 120, 160);
+					ctx.drawImage(cardback, x8, -80, 120, 160);
+					ctx.drawImage(cardback, x9, -80, 120, 160);
+					ctx.drawImage(cardback, x10, -80, 120, 160);
+					ctx.drawImage(cardback, x11, -80, 120, 160);
+					ctx.drawImage(cardback, x12, -80, 120, 160);
+					ctx.drawImage(cardback, x13, -80, 120, 160);
+				}
+				else if (x == 10){
+					ctx.drawImage(cardback, x4, -80, 120, 160);
+					ctx.drawImage(cardback, x5, -80, 120, 160);
+					ctx.drawImage(cardback, x6, -80, 120, 160);
+					ctx.drawImage(cardback, x7, -80, 120, 160);
+					ctx.drawImage(cardback, x8, -80, 120, 160);
+					ctx.drawImage(cardback, x9, -80, 120, 160);
+					ctx.drawImage(cardback, x10, -80, 120, 160);
+					ctx.drawImage(cardback, x11, -80, 120, 160);
+					ctx.drawImage(cardback, x12, -80, 120, 160);
+					ctx.drawImage(cardback, x13, -80, 120, 160);
+				}
+				else if (x == 9){
+					ctx.drawImage(cardback, x5, -80, 120, 160);
+					ctx.drawImage(cardback, x6, -80, 120, 160);
+					ctx.drawImage(cardback, x7, -80, 120, 160);
+					ctx.drawImage(cardback, x8, -80, 120, 160);
+					ctx.drawImage(cardback, x9, -80, 120, 160);
+					ctx.drawImage(cardback, x10, -80, 120, 160);
+					ctx.drawImage(cardback, x11, -80, 120, 160);
+					ctx.drawImage(cardback, x12, -80, 120, 160);
+					ctx.drawImage(cardback, x13, -80, 120, 160);
+				}
+				else if (x == 8){
+					ctx.drawImage(cardback, x6, -80, 120, 160);
+					ctx.drawImage(cardback, x7, -80, 120, 160);
+					ctx.drawImage(cardback, x8, -80, 120, 160);
+					ctx.drawImage(cardback, x9, -80, 120, 160);
+					ctx.drawImage(cardback, x10, -80, 120, 160);
+					ctx.drawImage(cardback, x11, -80, 120, 160);
+					ctx.drawImage(cardback, x12, -80, 120, 160);
+					ctx.drawImage(cardback, x13, -80, 120, 160);
+				}
+				else if (x == 7){
+					ctx.drawImage(cardback, x7, -80, 120, 160);
+					ctx.drawImage(cardback, x8, -80, 120, 160);
+					ctx.drawImage(cardback, x9, -80, 120, 160);
+					ctx.drawImage(cardback, x10, -80, 120, 160);
+					ctx.drawImage(cardback, x11, -80, 120, 160);
+					ctx.drawImage(cardback, x12, -80, 120, 160);
+					ctx.drawImage(cardback, x13, -80, 120, 160);
+				}
+				else if (x == 6){
+					ctx.drawImage(cardback, x8, -80, 120, 160);
+					ctx.drawImage(cardback, x9, -80, 120, 160);
+					ctx.drawImage(cardback, x10, -80, 120, 160);
+					ctx.drawImage(cardback, x11, -80, 120, 160);
+					ctx.drawImage(cardback, x12, -80, 120, 160);
+					ctx.drawImage(cardback, x13, -80, 120, 160);
+				}
+				else if (x == 5){
+					ctx.drawImage(cardback, x9, -80, 120, 160);
+					ctx.drawImage(cardback, x10, -80, 120, 160);
+					ctx.drawImage(cardback, x11, -80, 120, 160);
+					ctx.drawImage(cardback, x12, -80, 120, 160);
+					ctx.drawImage(cardback, x13, -80, 120, 160);
+				}
+				else if (x == 4){
+					ctx.drawImage(cardback, x10, -80, 120, 160);
+					ctx.drawImage(cardback, x11, -80, 120, 160);
+					ctx.drawImage(cardback, x12, -80, 120, 160);
+					ctx.drawImage(cardback, x13, -80, 120, 160);
+				}
+				else if (x == 3){
+					ctx.drawImage(cardback, x11, -80, 120, 160);
+					ctx.drawImage(cardback, x12, -80, 120, 160);
+					ctx.drawImage(cardback, x13, -80, 120, 160);
+				}
+				else if (x == 2){
+					ctx.drawImage(cardback, x12, -80, 120, 160);
+					ctx.drawImage(cardback, x13, -80, 120, 160);
+				}
+				else if (x == 1){
+					ctx.drawImage(cardback, x13, -80, 120, 160);
+				}
+			}
+			
+			function cardBackTwo(x){
+				if (x == 13){
+					ctx.drawImage(cardbackH, xv1, yv1, 160, 120);
+					ctx.drawImage(cardbackH, xv1, yv1 + 33, 160, 120);
+					ctx.drawImage(cardbackH, xv1, yv1 + 66, 160, 120);
+					ctx.drawImage(cardbackH, xv1, yv1 + 99, 160, 120);
+					ctx.drawImage(cardbackH, xv1, yv1 + 132, 160, 120);
+					ctx.drawImage(cardbackH, xv1, yv1 + 165, 160, 120);
+					ctx.drawImage(cardbackH, xv1, yv1 + 198, 160, 120);
+					ctx.drawImage(cardbackH, xv1, yv1 + 231, 160, 120);
+					ctx.drawImage(cardbackH, xv1, yv1 + 264, 160, 120);
+					ctx.drawImage(cardbackH, xv1, yv1 + 297, 160, 120);
+					ctx.drawImage(cardbackH, xv1, yv1 + 330, 160, 120);
+					ctx.drawImage(cardbackH, xv1, yv1 + 363, 160, 120);
+					ctx.drawImage(cardbackH, xv1, yv1 + 396, 160, 120);
+				}
+				else if (x == 12){
+					ctx.drawImage(cardbackH, xv1, yv1, 160, 120);
+					ctx.drawImage(cardbackH, xv1, yv1 + 33, 160, 120);
+					ctx.drawImage(cardbackH, xv1, yv1 + 66, 160, 120);
+					ctx.drawImage(cardbackH, xv1, yv1 + 99, 160, 120);
+					ctx.drawImage(cardbackH, xv1, yv1 + 132, 160, 120);
+					ctx.drawImage(cardbackH, xv1, yv1 + 165, 160, 120);
+					ctx.drawImage(cardbackH, xv1, yv1 + 198, 160, 120);
+					ctx.drawImage(cardbackH, xv1, yv1 + 231, 160, 120);
+					ctx.drawImage(cardbackH, xv1, yv1 + 264, 160, 120);
+					ctx.drawImage(cardbackH, xv1, yv1 + 297, 160, 120);
+					ctx.drawImage(cardbackH, xv1, yv1 + 330, 160, 120);
+					ctx.drawImage(cardbackH, xv1, yv1 + 363, 160, 120);
+				}
+				else if (x == 11){
+					ctx.drawImage(cardbackH, xv1, yv1, 160, 120);
+					ctx.drawImage(cardbackH, xv1, yv1 + 33, 160, 120);
+					ctx.drawImage(cardbackH, xv1, yv1 + 66, 160, 120);
+					ctx.drawImage(cardbackH, xv1, yv1 + 99, 160, 120);
+					ctx.drawImage(cardbackH, xv1, yv1 + 132, 160, 120);
+					ctx.drawImage(cardbackH, xv1, yv1 + 165, 160, 120);
+					ctx.drawImage(cardbackH, xv1, yv1 + 198, 160, 120);
+					ctx.drawImage(cardbackH, xv1, yv1 + 231, 160, 120);
+					ctx.drawImage(cardbackH, xv1, yv1 + 264, 160, 120);
+					ctx.drawImage(cardbackH, xv1, yv1 + 297, 160, 120);
+					ctx.drawImage(cardbackH, xv1, yv1 + 330, 160, 120);
+				}
+				else if (x == 10){
+					ctx.drawImage(cardbackH, xv1, yv1, 160, 120);
+					ctx.drawImage(cardbackH, xv1, yv1 + 33, 160, 120);
+					ctx.drawImage(cardbackH, xv1, yv1 + 66, 160, 120);
+					ctx.drawImage(cardbackH, xv1, yv1 + 99, 160, 120);
+					ctx.drawImage(cardbackH, xv1, yv1 + 132, 160, 120);
+					ctx.drawImage(cardbackH, xv1, yv1 + 165, 160, 120);
+					ctx.drawImage(cardbackH, xv1, yv1 + 198, 160, 120);
+					ctx.drawImage(cardbackH, xv1, yv1 + 231, 160, 120);
+					ctx.drawImage(cardbackH, xv1, yv1 + 264, 160, 120);
+					ctx.drawImage(cardbackH, xv1, yv1 + 297, 160, 120);
+				}
+				else if (x == 9){
+					ctx.drawImage(cardbackH, xv1, yv1, 160, 120);
+					ctx.drawImage(cardbackH, xv1, yv1 + 33, 160, 120);
+					ctx.drawImage(cardbackH, xv1, yv1 + 66, 160, 120);
+					ctx.drawImage(cardbackH, xv1, yv1 + 99, 160, 120);
+					ctx.drawImage(cardbackH, xv1, yv1 + 132, 160, 120);
+					ctx.drawImage(cardbackH, xv1, yv1 + 165, 160, 120);
+					ctx.drawImage(cardbackH, xv1, yv1 + 198, 160, 120);
+					ctx.drawImage(cardbackH, xv1, yv1 + 231, 160, 120);
+					ctx.drawImage(cardbackH, xv1, yv1 + 264, 160, 120);
+				}
+				else if (x == 8){
+					ctx.drawImage(cardbackH, xv1, yv1, 160, 120);
+					ctx.drawImage(cardbackH, xv1, yv1 + 33, 160, 120);
+					ctx.drawImage(cardbackH, xv1, yv1 + 66, 160, 120);
+					ctx.drawImage(cardbackH, xv1, yv1 + 99, 160, 120);
+					ctx.drawImage(cardbackH, xv1, yv1 + 132, 160, 120);
+					ctx.drawImage(cardbackH, xv1, yv1 + 165, 160, 120);
+					ctx.drawImage(cardbackH, xv1, yv1 + 198, 160, 120);
+					ctx.drawImage(cardbackH, xv1, yv1 + 231, 160, 120);
+				}
+				else if (x == 7){
+					ctx.drawImage(cardbackH, xv1, yv1, 160, 120);
+					ctx.drawImage(cardbackH, xv1, yv1 + 33, 160, 120);
+					ctx.drawImage(cardbackH, xv1, yv1 + 66, 160, 120);
+					ctx.drawImage(cardbackH, xv1, yv1 + 99, 160, 120);
+					ctx.drawImage(cardbackH, xv1, yv1 + 132, 160, 120);
+					ctx.drawImage(cardbackH, xv1, yv1 + 165, 160, 120);
+					ctx.drawImage(cardbackH, xv1, yv1 + 198, 160, 120);
+				}
+				else if (x == 6){
+					ctx.drawImage(cardbackH, xv1, yv1, 160, 120);
+					ctx.drawImage(cardbackH, xv1, yv1 + 33, 160, 120);
+					ctx.drawImage(cardbackH, xv1, yv1 + 66, 160, 120);
+					ctx.drawImage(cardbackH, xv1, yv1 + 99, 160, 120);
+					ctx.drawImage(cardbackH, xv1, yv1 + 132, 160, 120);
+					ctx.drawImage(cardbackH, xv1, yv1 + 165, 160, 120);
+				}
+				else if (x == 5){
+					ctx.drawImage(cardbackH, xv1, yv1, 160, 120);
+					ctx.drawImage(cardbackH, xv1, yv1 + 33, 160, 120);
+					ctx.drawImage(cardbackH, xv1, yv1 + 66, 160, 120);
+					ctx.drawImage(cardbackH, xv1, yv1 + 99, 160, 120);
+					ctx.drawImage(cardbackH, xv1, yv1 + 132, 160, 120);
+				}
+				else if (x == 4){
+					ctx.drawImage(cardbackH, xv1, yv1, 160, 120);
+					ctx.drawImage(cardbackH, xv1, yv1 + 33, 160, 120);
+					ctx.drawImage(cardbackH, xv1, yv1 + 66, 160, 120);
+					ctx.drawImage(cardbackH, xv1, yv1 + 99, 160, 120);
+				}
+				else if (x == 3){
+					ctx.drawImage(cardbackH, xv1, yv1, 160, 120);
+					ctx.drawImage(cardbackH, xv1, yv1 + 33, 160, 120);
+					ctx.drawImage(cardbackH, xv1, yv1 + 66, 160, 120);
+				}
+				else if (x == 2){
+					ctx.drawImage(cardbackH, xv1, yv1, 160, 120);
+					ctx.drawImage(cardbackH, xv1, yv1 + 33, 160, 120);
+				}
+				else if (x == 1){
+					ctx.drawImage(cardbackH, xv1, yv1, 160, 120);
+				}
+			}
+			
+			function cardBackThree(x){
+				if (x == 13){
+					ctx.drawImage(cardbackH, xv2, yv1, 160, 120);
+					ctx.drawImage(cardbackH, xv2, yv1 + 33, 160, 120);
+					ctx.drawImage(cardbackH, xv2, yv1 + 66, 160, 120);
+					ctx.drawImage(cardbackH, xv2, yv1 + 99, 160, 120);
+					ctx.drawImage(cardbackH, xv2, yv1 + 132, 160, 120);
+					ctx.drawImage(cardbackH, xv2, yv1 + 165, 160, 120);
+					ctx.drawImage(cardbackH, xv2, yv1 + 198, 160, 120);
+					ctx.drawImage(cardbackH, xv2, yv1 + 231, 160, 120);
+					ctx.drawImage(cardbackH, xv2, yv1 + 264, 160, 120);
+					ctx.drawImage(cardbackH, xv2, yv1 + 297, 160, 120);
+					ctx.drawImage(cardbackH, xv2, yv1 + 330, 160, 120);
+					ctx.drawImage(cardbackH, xv2, yv1 + 363, 160, 120);
+					ctx.drawImage(cardbackH, xv2, yv1 + 396, 160, 120);
+				}
+				else if (x == 12){
+					ctx.drawImage(cardbackH, xv2, yv1 + 33, 160, 120);
+					ctx.drawImage(cardbackH, xv2, yv1 + 66, 160, 120);
+					ctx.drawImage(cardbackH, xv2, yv1 + 99, 160, 120);
+					ctx.drawImage(cardbackH, xv2, yv1 + 132, 160, 120);
+					ctx.drawImage(cardbackH, xv2, yv1 + 165, 160, 120);
+					ctx.drawImage(cardbackH, xv2, yv1 + 198, 160, 120);
+					ctx.drawImage(cardbackH, xv2, yv1 + 231, 160, 120);
+					ctx.drawImage(cardbackH, xv2, yv1 + 264, 160, 120);
+					ctx.drawImage(cardbackH, xv2, yv1 + 297, 160, 120);
+					ctx.drawImage(cardbackH, xv2, yv1 + 330, 160, 120);
+					ctx.drawImage(cardbackH, xv2, yv1 + 363, 160, 120);
+					ctx.drawImage(cardbackH, xv2, yv1 + 396, 160, 120);
+				}
+				else if (x == 11){
+					ctx.drawImage(cardbackH, xv2, yv1 + 66, 160, 120);
+					ctx.drawImage(cardbackH, xv2, yv1 + 99, 160, 120);
+					ctx.drawImage(cardbackH, xv2, yv1 + 132, 160, 120);
+					ctx.drawImage(cardbackH, xv2, yv1 + 165, 160, 120);
+					ctx.drawImage(cardbackH, xv2, yv1 + 198, 160, 120);
+					ctx.drawImage(cardbackH, xv2, yv1 + 231, 160, 120);
+					ctx.drawImage(cardbackH, xv2, yv1 + 264, 160, 120);
+					ctx.drawImage(cardbackH, xv2, yv1 + 297, 160, 120);
+					ctx.drawImage(cardbackH, xv2, yv1 + 330, 160, 120);
+					ctx.drawImage(cardbackH, xv2, yv1 + 363, 160, 120);
+					ctx.drawImage(cardbackH, xv2, yv1 + 396, 160, 120);
+				}
+				else if (x == 10){
+					ctx.drawImage(cardbackH, xv2, yv1 + 99, 160, 120);
+					ctx.drawImage(cardbackH, xv2, yv1 + 132, 160, 120);
+					ctx.drawImage(cardbackH, xv2, yv1 + 165, 160, 120);
+					ctx.drawImage(cardbackH, xv2, yv1 + 198, 160, 120);
+					ctx.drawImage(cardbackH, xv2, yv1 + 231, 160, 120);
+					ctx.drawImage(cardbackH, xv2, yv1 + 264, 160, 120);
+					ctx.drawImage(cardbackH, xv2, yv1 + 297, 160, 120);
+					ctx.drawImage(cardbackH, xv2, yv1 + 330, 160, 120);
+					ctx.drawImage(cardbackH, xv2, yv1 + 363, 160, 120);
+					ctx.drawImage(cardbackH, xv2, yv1 + 396, 160, 120);
+				}
+				else if (x == 9){
+					ctx.drawImage(cardbackH, xv2, yv1 + 132, 160, 120);
+					ctx.drawImage(cardbackH, xv2, yv1 + 165, 160, 120);
+					ctx.drawImage(cardbackH, xv2, yv1 + 198, 160, 120);
+					ctx.drawImage(cardbackH, xv2, yv1 + 231, 160, 120);
+					ctx.drawImage(cardbackH, xv2, yv1 + 264, 160, 120);
+					ctx.drawImage(cardbackH, xv2, yv1 + 297, 160, 120);
+					ctx.drawImage(cardbackH, xv2, yv1 + 330, 160, 120);
+					ctx.drawImage(cardbackH, xv2, yv1 + 363, 160, 120);
+					ctx.drawImage(cardbackH, xv2, yv1 + 396, 160, 120);
+				}
+				else if (x == 8){
+					ctx.drawImage(cardbackH, xv2, yv1 + 165, 160, 120);
+					ctx.drawImage(cardbackH, xv2, yv1 + 198, 160, 120);
+					ctx.drawImage(cardbackH, xv2, yv1 + 231, 160, 120);
+					ctx.drawImage(cardbackH, xv2, yv1 + 264, 160, 120);
+					ctx.drawImage(cardbackH, xv2, yv1 + 297, 160, 120);
+					ctx.drawImage(cardbackH, xv2, yv1 + 330, 160, 120);
+					ctx.drawImage(cardbackH, xv2, yv1 + 363, 160, 120);
+					ctx.drawImage(cardbackH, xv2, yv1 + 396, 160, 120);
+				}
+				else if (x == 7){
+					ctx.drawImage(cardbackH, xv2, yv1 + 198, 160, 120);
+					ctx.drawImage(cardbackH, xv2, yv1 + 231, 160, 120);
+					ctx.drawImage(cardbackH, xv2, yv1 + 264, 160, 120);
+					ctx.drawImage(cardbackH, xv2, yv1 + 297, 160, 120);
+					ctx.drawImage(cardbackH, xv2, yv1 + 330, 160, 120);
+					ctx.drawImage(cardbackH, xv2, yv1 + 363, 160, 120);
+					ctx.drawImage(cardbackH, xv2, yv1 + 396, 160, 120);
+				}
+				else if (x == 6){
+					ctx.drawImage(cardbackH, xv2, yv1 + 231, 160, 120);
+					ctx.drawImage(cardbackH, xv2, yv1 + 264, 160, 120);
+					ctx.drawImage(cardbackH, xv2, yv1 + 297, 160, 120);
+					ctx.drawImage(cardbackH, xv2, yv1 + 330, 160, 120);
+					ctx.drawImage(cardbackH, xv2, yv1 + 363, 160, 120);
+					ctx.drawImage(cardbackH, xv2, yv1 + 396, 160, 120);
+				}
+				else if (x == 5){
+					ctx.drawImage(cardbackH, xv2, yv1 + 264, 160, 120);
+					ctx.drawImage(cardbackH, xv2, yv1 + 297, 160, 120);
+					ctx.drawImage(cardbackH, xv2, yv1 + 330, 160, 120);
+					ctx.drawImage(cardbackH, xv2, yv1 + 363, 160, 120);
+					ctx.drawImage(cardbackH, xv2, yv1 + 396, 160, 120);
+				}
+				else if (x == 4){
+					ctx.drawImage(cardbackH, xv2, yv1 + 297, 160, 120);
+					ctx.drawImage(cardbackH, xv2, yv1 + 330, 160, 120);
+					ctx.drawImage(cardbackH, xv2, yv1 + 363, 160, 120);
+					ctx.drawImage(cardbackH, xv2, yv1 + 396, 160, 120);
+				}
+				else if (x == 3){
+					ctx.drawImage(cardbackH, xv2, yv1 + 330, 160, 120);
+					ctx.drawImage(cardbackH, xv2, yv1 + 363, 160, 120);
+					ctx.drawImage(cardbackH, xv2, yv1 + 396, 160, 120);
+				}
+				else if (x == 2){
+					ctx.drawImage(cardbackH, xv2, yv1 + 363, 160, 120);
+					ctx.drawImage(cardbackH, xv2, yv1 + 396, 160, 120);
+				}
+				else if (x == 1){
+					ctx.drawImage(cardbackH, xv2, yv1 + 396, 160, 120);
+				}
+			}
+			
+			
+
+			
+			
+			function ChangeLanguage(){
+				if (gameplay == true){
+					checkWIN();
+					if (language == 3){
+						language = 1;
+						//IDbuttonPlay = "PLAY";
+						//IDbuttonPass = "PASS";
+						//IDCardLog = "Cards Log";
+						document.getElementById("buttonPass").innerHTML = IDbuttonPass;
+						document.getElementById("buttonPlay").innerHTML = IDbuttonPlay;
+						document.getElementById("cardLog").innerHTML = IDCardLog;
+						drawButton();
+						if (Large == true){
+							if (playerTurn == 1){
+								IDPlayersRound = "";
+								document.getElementById("PlayersRound").innerHTML = IDPlayersRound;
+							}
+							else{
+								//IDPlayersRound = "SUPERIORITY";
+								document.getElementById("PlayersRound").innerHTML = IDPlayersRound;
+							}
+						}
+						else{
+							IDPlayersRound = "";
+							document.getElementById("PlayersRound").innerHTML = IDPlayersRound;
+						}
+					}
+					else if (language == 1){
+						language = 2;
+						//IDbuttonPlay = "出牌";
+						//IDbuttonPass = "過牌";
+						//IDCardLog = "上家出牌";
+						document.getElementById("buttonPass").innerHTML = IDbuttonPass;
+						document.getElementById("buttonPlay").innerHTML = IDbuttonPlay;
+						document.getElementById("cardLog").innerHTML = IDCardLog;
+						drawButton();
+						if (Large == true){
+							if (playerTurn == 1){
+								IDPlayersRound = "";
+								document.getElementById("PlayersRound").innerHTML = IDPlayersRound;
+							}
+							else{
+							//IDPlayersRound = "你大晒";
+							document.getElementById("PlayersRound").innerHTML = IDPlayersRound;
+							}
+						}
+						else{
+							IDPlayersRound = "";
+							document.getElementById("PlayersRound").innerHTML = IDPlayersRound;
+						}
+					}
+					else if (language == 2){
+						language = 3;
+						//IDbuttonPlay = "プレイ";
+						//IDbuttonPass = "パス";
+						//IDCardLog = "カードログ";
+						document.getElementById("buttonPass").innerHTML = IDbuttonPass;
+						document.getElementById("buttonPlay").innerHTML = IDbuttonPlay;
+						document.getElementById("cardLog").innerHTML = IDCardLog;
+						drawButton();
+						if (Large == true){
+							if (playerTurn == 1){
+								IDPlayersRound = "";
+								document.getElementById("PlayersRound").innerHTML = IDPlayersRound;
+							}
+							else{
+							//IDPlayersRound = "利点";
+							document.getElementById("PlayersRound").innerHTML = IDPlayersRound;
+							}
+						}
+						else{
+							IDPlayersRound = "";
+							document.getElementById("PlayersRound").innerHTML = IDPlayersRound;
+						}
+					}
+				}
+				else{
+					if (win == true){
+						if (language == 3){ 
+							language = 1;
+							document.getElementById("PlayersRound").innerHTML = "You Win";
+							drawFinal();
+						}
+						else if (language == 1){
+							language = 2;
+							document.getElementById("PlayersRound").innerHTML = "你赢啦";
+							drawFinal();
+						}
+						else if (language == 2){
+							language = 3;
+							document.getElementById("PlayersRound").innerHTML = "勝ちました";
+							drawFinal();
+						}
+					}
+					else{
+						if (language == 3){ 
+							language = 1;
+							document.getElementById("PlayersRound").innerHTML = "You Lose";
+							drawFinal();
+						}
+						else if (language == 1){
+							language = 2;
+							document.getElementById("PlayersRound").innerHTML = "你输啦";
+							drawFinal();
+						}
+						else if (language == 2){
+							language = 3;
+							document.getElementById("PlayersRound").innerHTML = "負けた";
+							drawFinal();
+						}
+					}
+				}
+			}
+				
+			ctx.clearRect(0, 0, c.width, c.height);
+			shuffleTheCards();
+			setInterval(changeSecond, 1000);
+			document.addEventListener("click", function(){onClick(event)});
+
+		</script>
+		
+		<button id="CLGN" onclick="ChangeLanguage()"></button>
+	</body>
+</html>

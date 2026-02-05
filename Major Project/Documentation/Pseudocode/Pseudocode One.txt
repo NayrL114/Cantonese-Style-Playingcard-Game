@@ -1,0 +1,15 @@
+BEGIN function onClick(e)
+	if gameplay = true
+		if human = true
+			cx = mouse click coordinate in x axis
+			cy = mouse click coordinate in y axis
+			call function checkOne()
+			call function checkTwo()
+		END if
+	else
+		if playerTurn = 1
+			gameplay = true
+			call function reset()
+		END if
+	END if
+END

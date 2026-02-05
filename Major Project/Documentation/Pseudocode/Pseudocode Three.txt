@@ -1,0 +1,38 @@
+BEGIN function AutoPassing()
+	call function reset()
+	if gameplay = true
+		inport playerTurn
+		N = playerTurn - 1
+		if playerTurn = 1
+			clear pendingOne array
+			play = false
+			human = false
+			playerTurn += 1
+			call function AIONE()
+		else if playerTurn%4 === 0
+			clear pendingOne array
+			play = false
+			human = true
+			playerTurn += 1
+			call function startCounting()
+		else if N%4 === 0
+			clear pendingOne array
+			play = false
+			human = true
+			playerTurn += 1
+			call function AIONE()
+		else if N%2 === 0
+			clear pendingOne array
+			play = false
+			human = true
+			playerTurn += 1
+			call function AITHREE()
+		else 
+			clear pendingOne array
+			play = false
+			human = true
+			playerTurn += 1
+			call function AITHREE()
+		END if
+	END if
+END

@@ -1,0 +1,36 @@
+BEGIN function checkWIN()
+	COPL = length of CardOne array
+	CTPL = length of CardTwo array
+	CHPL = length of CardThree array
+	CFPL = length of CardFour array
+	if COPL = 0
+		gameplay = false
+		win = true
+	else if CTPL = 0
+		gamplay = false
+		win = false
+	else if CHPL = 0
+		gameplay = false
+		win = false
+	else if CFPL = 0
+		gameplay = false
+		win = false
+	END if
+	if win = true
+		if language = 1
+			call function DisplayWinEN()
+		else if language = 2
+			call function DisplayWinCN()
+		else if language = 3
+			call function DisplayWinJP()
+		END if
+	else if win = false
+		if language = 1
+			call function DisplayLoseEN()
+		else if language = 2
+			call function DisplayLoseCN()
+		else if language = 3
+			call function DisplayLoseJP()
+		END if
+	END if
+END	

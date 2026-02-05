@@ -1,0 +1,186 @@
+<html>
+<head>
+<style>
+<title>Random Number Generation</title>
+</style>
+</head>
+
+<body>
+<script>
+var min = 1;
+var max = 53; //Needs to be one higher than our intended maximum number
+var num = 53;
+var numbers = [];
+var CardOne = [];
+var CardTwo = [];
+var CardThree = [];
+var CardFour = [];
+var swapped1 = true;//boolean for sorting functions
+var swapped2 = true;
+var swapped3 = true;
+var swapped4 = true;
+
+function rand(min, max){//generating random number
+	min = Math.ceil(min);
+	max = Math.floor(max);
+	return Math.floor(Math.random() * (max - min) + min);
+	}
+	
+function start(){//randomise the set of cards
+	for (var i = 0; i < num - 1; i++){
+		do{ 
+			r = rand(min, max);
+			p = 0;
+			found = false;
+			console.log(numbers);
+			while (p <= i && found == false){
+				if (numbers[p] == r){
+					found = true;
+				}
+				p = p + 1;
+			}
+		}
+		while (found == true);
+		numbers[i] = r;
+	}
+	console.log(numbers);
+	playerOneCard();
+	playerCardTwo();
+	playerCardThree();
+	playerCardFour();
+}
+
+function playerOneCard(){//handing cards to player 1
+	for (var i = 0; i < 13; i++){
+		CardOne[i] = numbers[i];
+		console.log(CardOne);
+		}
+	cardSortingOne();
+	}
+	
+function playerCardTwo(){//handing cards to player 2
+	var j = 0;
+	var i = 13;
+	while (j < 13){
+		CardTwo[j] = numbers[i];
+		j = j + 1;
+		i = i + 1;
+		console.log(CardTwo);
+		}
+	cardSortingTwo();
+	}
+	
+function playerCardThree(){//handing cards to player 3
+	var j = 0;
+	var i = 26;
+	while (j < 13){
+		CardThree[j] = numbers[i];
+		j = j + 1;
+		i = i + 1;
+		console.log(CardThree);
+		}
+	cardSortingThree();
+	}
+	
+function playerCardFour(){//handing cards to player 4
+	var j = 0;
+	var i = 39;
+	while (j < 13){
+		CardFour[j] = numbers[i];
+		j = j + 1;
+		i = i + 1;
+		console.log(CardFour);
+		}
+	cardSortingFour();
+	}
+
+
+
+function cardSortingOne(){//That is a bubble sort, as the program is intended to sort the cards ascending from left to right for players. 
+	console.log(CardOne)
+	while (swapped1 == true) {
+		swapped1 = false;
+		var i = 0;
+		var last = CardOne.length - 1;
+		while (i < last) {
+			if (CardOne[i] > CardOne[i + 1]) {
+				var z = CardOne[i];
+				CardOne[i] = CardOne[i + 1];
+				CardOne[i + 1] = z;
+				swapped1 = true;
+				}
+			i = i + 1;
+			}
+		last = last - 1;
+		}
+		console.log(CardOne)
+	}
+	
+function cardSortingTwo(){//THAT IS A BUBBLE SORT
+	console.log(CardTwo)
+	while (swapped2 == true) {
+		swapped2 = false;
+		var i = 0;
+		var last = CardTwo.length - 1;
+		while (i < last) {
+			if (CardTwo[i] > CardTwo[i + 1]) {
+				var z = CardTwo[i];
+				CardTwo[i] = CardTwo[i + 1];
+				CardTwo[i + 1] = z;
+				swapped2 = true;
+				}
+			i = i + 1;
+			}
+		last = last - 1;
+		}
+		console.log(CardTwo)
+	}
+
+function cardSortingThree(){//Those are bubble sorts
+	console.log(CardThree)
+	while (swapped3 == true) {
+		swapped3 = false;
+		var i = 0;
+		var last = CardThree.length - 1;
+		while (i < last) {
+			if (CardThree[i] > CardThree[i + 1]) {
+				var z = CardThree[i];
+				CardThree[i] = CardThree[i + 1];
+				CardThree[i + 1] = z;
+				swapped3 = true;
+				}
+			i = i + 1;
+			}
+		last = last - 1;
+		}
+		console.log(CardThree)
+	}
+	
+function cardSortingFour(){//Another bubble sort
+	console.log(CardFour)
+	while (swapped4 == true) {
+		swapped4 = false;
+		var i = 0;
+		var last = CardFour.length - 1;
+		while (i < last) {
+			if (CardFour[i] > CardFour[i + 1]) {
+				var z = CardFour[i];
+				CardFour[i] = CardFour[i + 1];
+				CardFour[i + 1] = z;
+				swapped4 = true;
+				}
+			i = i + 1;
+			}
+		last = last - 1;
+		}
+		console.log(CardFour)
+	}
+	
+
+
+</script>
+
+<button id="begin" onclick="start()">BEGIN GENERATION</button>
+
+</body>
+</html>

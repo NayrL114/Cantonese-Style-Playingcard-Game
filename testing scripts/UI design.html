@@ -1,0 +1,503 @@
+<html>
+	<head>
+		<title>UI Design 1</title>
+		<style>
+			* { box-sizing: border-box; }
+			
+			#canvas{
+				border: 2px solid #000000; 
+				background-image: url(background.png);
+			}
+			#buttonPlay{
+				position: absolute;
+				top: 450px; 
+				left: 700px; 
+				font-size: 40px;
+				background-color: rgba(0, 0, 0, 0);
+				color: red;
+				border: 0px;
+				margin: 10px;
+				padding: 10px;
+			}
+			#buttonPass{
+				position: absolute; 
+				top: 450px;
+				left: 1000px; 
+				font-size: 40px;
+				background-color: rgba(0, 0, 0, 0);
+				color: blue;
+				border: 0px;
+				margin: 10px;
+				padding: 10px;
+			}
+			#second{
+				position: absolute;
+				top: 430px;
+				left: 450px;
+				font-size: 40px;
+				color: red; 
+			}
+			#PlayersRound{
+				display: inblock;
+				position: absolute;
+				top: 350px;
+				left: 620px; 
+				font-size: 40px;
+				color: black;
+				padding: 5px;
+				text-align: center;
+			}
+			#CLGN{
+				position: absolute;
+				top: 150px;
+				left: 150px;
+				display: inline-block;
+				background-color: rgba(0, 0, 0, 0);
+				padding: 10px;
+				font-size: 40px;
+				color: black;
+				border: 0px;
+			}
+		</style>
+	</head>
+
+
+	<body>
+		<canvas id="canvas" width="1500" height="700">Your broswer does not support HTML5 canvas. </canvas>
+		<p id="second">45</p>
+		<button id="buttonPlay" onclick="changeColor()">PLAY</button>
+		<button id="buttonPass" onclick="changeText()">PASS</button>
+		<p id="PlayersRound">This is your Round</p>
+
+		<script>
+			//background-image: url("Rainbow.jpg");background-color: #006600;
+			var c = document.getElementById("canvas");
+			var ctx = c.getContext("2d");
+			var cn1 = 100;//card no.1
+			var cn2 = 200;//card no2
+			var cn3 = 300;//card no3
+			var cn4 = 400;//card no4
+			var cn5 = 500;//card no5
+			var cn6 = 600;//card no6
+			var cn7 = 700;//card no7
+			var cn8 = 800;//card no8
+			var cn9 = 900;//card no9
+			var cn10 = 1000;//card no10
+			var cn11 = 1100;//card no11
+			var cn12 = 1200;//card no12
+			var cn13 = 1300;//card no13
+
+			var xv1 = -80;
+			var xv2 = 1430; 
+			var yv1 = 50; 
+
+			var card2c = new Image();//Playcard 2 Clubs
+			var card2d = new Image();//Playcard 2 Diamond
+			var card2h = new Image();//Playcard 2 Heart
+			var card2s = new Image();//Playcard 2 Spade
+
+			var cardad = new Image();//Playcard A Diamond
+			var cardac = new Image();//Playcard A Clubs
+			var cardah = new Image();//Playcard A Heart
+			var cardas = new Image();//Playcard A Spade
+
+			var card3d = new Image();//Playcard 3 Diamond
+			var card3c = new Image();//Playcard 3 Clubs
+			var card3h = new Image();//Playcard 3 Heart
+			var card3s = new Image();//Playcard 3 Spade
+
+			var card4d = new Image();//Playcard 4 Diamond
+			var card4c = new Image();//Playcard 4 Clubs
+			var card4h = new Image();//Playcard 4 Heart
+			var card4s = new Image();//Playcard 4 Spade
+
+			var card5d = new Image();//Playcard 5 Diamond
+			var card5c = new Image();//Playcard 5 Clubs
+			var card5h = new Image();//Playcard 5 Heart
+			var card5s = new Image();//Playcard 5 Spade
+
+			var card6d = new Image();//Playcard 6 Diamond
+			var card6c = new Image();//Playcard 6 Clubs
+			var card6h = new Image();//Playcard 6 Heart
+			var card6s = new Image();//Playcard 6 Spade
+
+			var card7d = new Image();//Playcard 7 Diamond
+			var card7c = new Image();//Playcard 7 Clubs
+			var card7h = new Image();//Playcard 7 Heart
+			var card7s = new Image();//Playcard 7 Spade
+
+			var card8d = new Image();//Playcard 8 Diamond
+			var card8c = new Image();//Playcard 8 Clubs
+			var card8h = new Image();//Playcard 8 Heart
+			var card8s = new Image();//Playcard 8 Spade
+
+			var card9d = new Image();//Playcard 9 Diamond
+			var card9c = new Image();//Playcard 9 Clubs
+			var card9h = new Image();//Playcard 9 Heart
+			var card9s = new Image();//Playcard 9 Spade
+
+			var card10d = new Image();//Playcard 10 Diamond
+			var card10c = new Image();//Playcard 10 Clubs
+			var card10h = new Image();//Playcard 10 Heart
+			var card10s = new Image();//Pkaycard 10 Spade
+
+			var cardjd = new Image();//Playcard Jack Diamond
+			var cardjc = new Image();//Playcard Jack Clubs
+			var cardjh = new Image();//Playcard Jack Heart
+			var cardjs = new Image();//Playcard Jack Spade
+
+			var cardqd = new Image();//Playcard Queen Diamond
+			var cardqc = new Image();//Playcard Queen Clubs
+			var cardqh = new Image();//Playcard Queen Heart
+			var cardqs = new Image();//Playcard Queen Spade
+
+			var cardkd = new Image();//Playcard King Diamond
+			var cardkc = new Image();//Playcard King Clubs
+			var cardkh = new Image();//Playcard King Heart
+			var cardks = new Image();//Playcard King Spade
+
+			var cardback = new Image();
+			var cardbackH = new Image();
+			var aces = new Image();
+			var honor1 = new Image();
+			var honor2 = new Image();
+			
+			var Pass = new Image();
+			var YouCanPlay = new Image();
+			var YouLose = new Image();
+			var YouWin = new Image();
+			
+
+			var G1TS = "Game 1"//Text of game 1 at start screen
+			var G2TS = "Game 2"//Text of game 2 at start screen
+			var G3TS = "Game 3"//Text of game 3 ar start screen
+
+			var choose = "0";//choose of game, alternating game 1 , 2 and 3
+
+			var avaliable = false;
+			var gameRound = 1;
+			var language = 1;
+
+			card2c.src = "2c.png";
+			card2d.src = "2d.png";
+			card2h.src = "2h.png";
+			card2s.src = "2s.png";
+
+			cardad.src = "ad.png";
+			cardac.src = "ac.png";
+			cardah.src = "ah.png";
+			cardas.src = "as.png";
+
+			card3d.src = "3d.png";
+			card3c.src = "3c.png";
+			card3h.src = "3h.png";
+			card3s.src = "3s.png";
+
+			card4d.src = "4d.png";
+			card4c.src = "4c.png";
+			card4h.src = "4h.png";
+			card4s.src = "4s.png";
+
+			card5d.src = "5d.png";
+			card5c.src = "5c.png";
+			card5h.src = "5h.png";
+			card5s.src = "5s.png";
+
+			card6d.src = "6d.png";
+			card6c.src = "6c.png";
+			card6h.src = "6h.png";
+			card6s.src = "6s.png";
+
+			card7d.src = "7d.png";
+			card7c.src = "7c.png";
+			card7h.src = "7h.png";
+			card7s.src = "7s.png";
+
+			card8d.src = "8d.png";
+			card8c.src = "8c.png";
+			card8h.src = "8h.png";
+			card8s.src = "8s.png";
+
+			card9d.src = "9d.png";
+			card9c.src = "9c.png";
+			card9h.src = "9h.png";
+			card9s.src = "9s.png";
+
+			card10d.src = "10d.png";
+			card10c.src = "10c.png";
+			card10h.src = "10h.png";
+			card10s.src = "10s.png";
+
+			cardjd.src = "jd.png";
+			cardjc.src = "jc.png";
+			cardjh.src = "jh.png";
+			cardjs.src = "js.png";
+
+			cardqs.src = "qs.png";
+			cardqc.src = "qc.png";
+			cardqh.src = "qh.png";
+			cardqs.src = "qs.png";
+
+			cardkd.src = "kd.png";
+			cardkc.src = "kc.png";
+			cardkh.src = "kh.png";
+			cardks.src = "ks.png";
+
+			cardback.src = "cardback.jpg";
+			cardbackH.src = "cardbackH.jpg";
+			aces.src = "aces.png";
+			honor1.src = "honor_clubs.png";
+			honor2.src = "honor_diamond.png";
+			
+			Pass.src = "Pass.png";
+			YouCanPlay.src = "YouCanPlay.png";
+			YouLose.src = "YouLose.png";
+			YouWin.src = "YouWin.png";
+
+			function changeColor(){
+				if (avaliable == false){
+					avaliable = true;
+					document.getElementById("buttonPlay").style.color = "green";
+				}
+				else{
+					avaliable = false;
+					document.getElementById("buttonPlay").style.color = "red";
+					}
+				}
+				
+			function changeText(){
+				if (language == 1){
+					if (gameRound == 1){
+						gameRound = 2;
+						document.getElementById("PlayersRound").innerHTML = "Player 2's Round";
+						document.getElementById("second").innerHTML = "--";
+					}
+					else if (gameRound == 2){
+						gameRound = 3;
+						document.getElementById("PlayersRound").innerHTML = "Player 3's Round";
+						document.getElementById("second").innerHTML = "--";
+					}
+					else if (gameRound == 3){
+						gameRound = 4;
+						document.getElementById("PlayersRound").innerHTML = "Player 4's Round";
+						document.getElementById("second").innerHTML = "--";
+					}
+					else if (gameRound == 4){
+						gameRound = 1;
+						document.getElementById("PlayersRound").innerHTML = "This is your Round";
+						document.getElementById("second").innerHTML = "45";
+					}
+				}
+				else if (language == 2){
+					if (gameRound == 1){
+						gameRound = 2;
+						document.getElementById("PlayersRound").innerHTML = "玩家2的回合";
+						document.getElementById("second").innerHTML = "--";
+					}
+					else if (gameRound == 2){
+						gameRound = 3;
+						document.getElementById("PlayersRound").innerHTML = "玩家3的回合";
+						document.getElementById("second").innerHTML = "--";
+					}
+					else if (gameRound == 3){
+						gameRound = 4;
+						document.getElementById("PlayersRound").innerHTML = "玩家4的回合";
+						document.getElementById("second").innerHTML = "--";
+					}
+					else if (gameRound == 4){
+						gameRound = 1;
+						document.getElementById("PlayersRound").innerHTML = "我的回合！抽卡！";
+						document.getElementById("second").innerHTML = "45";
+					}
+				}
+				else if (language == 3){
+					if (gameRound == 1){
+						gameRound = 2;
+						document.getElementById("PlayersRound").innerHTML = "プレイヤー2のターン";
+						document.getElementById("second").innerHTML = "--";
+					}
+					else if (gameRound == 2){
+						gameRound = 3;
+						document.getElementById("PlayersRound").innerHTML = "プレイヤー3のターン";
+						document.getElementById("second").innerHTML = "--";
+					}
+					else if (gameRound == 3){
+						gameRound = 4;
+						document.getElementById("PlayersRound").innerHTML = "プレイヤー4のターン";
+						document.getElementById("second").innerHTML = "--";
+					}
+					else if (gameRound == 4){
+						gameRound = 1;
+						document.getElementById("PlayersRound").innerHTML = "チャンスだ！";
+						document.getElementById("second").innerHTML = "45";
+					}
+				}
+			}
+
+			function CLanguage(){
+				if (language == 3){
+					language = 1;//1 stands for English
+					document.getElementById("buttonPlay").innerHTML = "PLAY";
+					YouCanPlay.onload = function(){
+						ctx.drawImage(YouCanPlay, 300, 300);
+						}
+					//ctx.drawImage(YouCanPlay, 300, 300);
+					document.getElementById("buttonPass").innerHTML = "PASS";
+					if (gameRound == 1){
+						document.getElementById("PlayersRound").innerHTML = "This is your Round";
+						document.getElementById("second").innerHTML = "45";
+					}
+					else if (gameRound == 2){
+						document.getElementById("PlayersRound").innerHTML = "Player 2's Round";
+						document.getElementById("second").innerHTML = "--";
+					}
+					else if (gameRound == 3){
+						document.getElementById("PlayersRound").innerHTML = "Player 3's Round";
+						document.getElementById("second").innerHTML = "--";
+					}
+					else if (gameRound == 4){
+						document.getElementById("PlayersRound").innerHTML = "Player 4's Round";
+						document.getElementById("second").innerHTML = "--";
+					}
+				}
+				else if (language == 1){
+					language = 2;
+					document.getElementById("buttonPlay").innerHTML = "出牌";
+					document.getElementById("buttonPass").innerHTML = "过牌";
+					if (gameRound == 1){
+						document.getElementById("PlayersRound").innerHTML = "我的回合！抽卡！";
+						document.getElementById("second").innerHTML = "45";
+					}
+					else if (gameRound == 2){
+						document.getElementById("PlayersRound").innerHTML = "玩家2的回合";
+						document.getElementById("second").innerHTML = "--";
+					}
+					else if (gameRound == 3){
+						document.getElementById("PlayersRound").innerHTML = "玩家3的回合";
+						document.getElementById("second").innerHTML = "--";
+					}
+					else if (gameRound == 4){
+						document.getElementById("PlayersRound").innerHTML = "玩家4的回合";
+						document.getElementById("second").innerHTML = "--";
+					}
+				}
+				else if (language == 2){
+					language = 3;
+					document.getElementById("buttonPlay").innerHTML = "トランプ";
+					document.getElementById("buttonPass").innerHTML = "パス";
+					if (gameRound == 1){
+						document.getElementById("PlayersRound").innerHTML = "チャンスだ！";
+						document.getElementById("second").innerHTML = "45";
+					}
+					else if (gameRound == 2){
+						document.getElementById("PlayersRound").innerHTML = "プレイヤー2のターン";
+						document.getElementById("second").innerHTML = "--";
+					}
+					else if (gameRound == 3){
+						document.getElementById("PlayersRound").innerHTML = "プレイヤー3のターン";
+						document.getElementById("second").innerHTML = "--";
+					}
+					else if (gameRound == 4){
+						document.getElementById("PlayersRound").innerHTML = "プレイヤー4のターン";
+						document.getElementById("second").innerHTML = "--";
+					}
+				}
+			}
+
+			
+			function draw(){
+				cardac.onload = function(){
+					ctx.drawImage(cardac, cn1, 600, 120, 160);
+					}
+				cardah.onload = function(){
+					ctx.drawImage(cardah, cn2, 600, 120, 160);
+					}
+				cardas.onload = function(){
+					ctx.drawImage(cardas, cn3, 600, 120, 160);
+					}
+				card2d.onload = function(){
+					ctx.drawImage(card2d, cn4, 600, 120, 160);
+					}
+				card4s.onload = function(){
+					ctx.drawImage(card4s, cn5, 600, 120, 160);
+					}
+				card6d.onload = function(){
+					ctx.drawImage(card6d, cn6, 600, 120, 160);
+					}
+				card6c.onload = function(){
+					ctx.drawImage(card6c, cn7, 600, 120, 160);
+					}
+				card6h.onload = function(){
+					ctx.drawImage(card6h, cn8, 600, 120, 160);
+					}
+				card6s.onload = function(){
+					ctx.drawImage(card6s, cn9, 600, 120, 160);
+					}
+				card7c.onload = function(){
+					ctx.drawImage(card7c, cn10, 600, 120, 160);
+					}
+				card8d.onload = function(){
+					ctx.drawImage(card8d, cn11, 600, 120, 160);
+					}
+				card8s.onload = function(){
+					ctx.drawImage(card8s, cn12, 600, 120, 160);
+					}
+				card10h.onload = function(){
+					ctx.drawImage(card10h, cn13, 600, 120, 160);
+					}
+				cardback.onload = function(){
+					ctx.drawImage(cardback, cn1, -80, 120, 160);
+					ctx.drawImage(cardback, cn2, -80, 120, 160);
+					ctx.drawImage(cardback, cn3, -80, 120, 160);
+					ctx.drawImage(cardback, cn4, -80, 120, 160);
+					ctx.drawImage(cardback, cn5, -80, 120, 160);
+					ctx.drawImage(cardback, cn6, -80, 120, 160);
+					ctx.drawImage(cardback, cn7, -80, 120, 160);
+					ctx.drawImage(cardback, cn8, -80, 120, 160);
+					ctx.drawImage(cardback, cn9, -80, 120, 160);
+					ctx.drawImage(cardback, cn10, -80, 120, 160);
+					ctx.drawImage(cardback, cn11, -80, 120, 160);
+					ctx.drawImage(cardback, cn12, -80, 120, 160);
+					ctx.drawImage(cardback, cn13, -80, 120, 160);
+					}
+				cardbackH.onload = function(){
+					ctx.drawImage(cardbackH, xv1, yv1, 160, 120);
+					ctx.drawImage(cardbackH, xv1, yv1 + 33, 160, 120);
+					ctx.drawImage(cardbackH, xv1, yv1 + 66, 160, 120);
+					ctx.drawImage(cardbackH, xv1, yv1 + 99, 160, 120);
+					ctx.drawImage(cardbackH, xv1, yv1 + 132, 160, 120);
+					ctx.drawImage(cardbackH, xv1, yv1 + 165, 160, 120);
+					ctx.drawImage(cardbackH, xv1, yv1 + 198, 160, 120);
+					ctx.drawImage(cardbackH, xv1, yv1 + 231, 160, 120);
+					ctx.drawImage(cardbackH, xv1, yv1 + 264, 160, 120);
+					ctx.drawImage(cardbackH, xv1, yv1 + 297, 160, 120);
+					ctx.drawImage(cardbackH, xv1, yv1 + 330, 160, 120);
+					ctx.drawImage(cardbackH, xv1, yv1 + 363, 160, 120);
+					ctx.drawImage(cardbackH, xv1, yv1 + 396, 160, 120);
+					ctx.drawImage(cardbackH, xv1, yv1 + 429, 160, 120);
+					ctx.drawImage(cardbackH, xv2, yv1, 160, 120);
+					ctx.drawImage(cardbackH, xv2, yv1 + 33, 160, 120);
+					ctx.drawImage(cardbackH, xv2, yv1 + 66, 160, 120);
+					ctx.drawImage(cardbackH, xv2, yv1 + 99, 160, 120);
+					ctx.drawImage(cardbackH, xv2, yv1 + 132, 160, 120);
+					ctx.drawImage(cardbackH, xv2, yv1 + 165, 160, 120);
+					ctx.drawImage(cardbackH, xv2, yv1 + 198, 160, 120);
+					ctx.drawImage(cardbackH, xv2, yv1 + 231, 160, 120);
+					ctx.drawImage(cardbackH, xv2, yv1 + 264, 160, 120);
+					ctx.drawImage(cardbackH, xv2, yv1 + 297, 160, 120);
+					ctx.drawImage(cardbackH, xv2, yv1 + 330, 160, 120);
+					ctx.drawImage(cardbackH, xv2, yv1 + 363, 160, 120);
+					ctx.drawImage(cardbackH, xv2, yv1 + 396, 160, 120);
+					ctx.drawImage(cardbackH, xv2, yv1 + 429, 160, 120);
+					}
+				}
+
+			draw();
+
+		</script>
+		
+		<button id="CLGN" onclick="CLanguage()">Language 言語</button>
+		
+		<p><br><br><br><br><br><br><br><br><br></p>
+	</body>
+</html>
